@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>基质词条统计</title>
+    <title>武器基质统计</title>
+    <link rel="icon" href="image/00.jpg" type="image/jpeg">
     <style>
         /* 全局样式 */
         * {
@@ -20,7 +21,7 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
         
-        /* 日间模式（白底黑字） */
+        /* 日间模式 */
         body.light-mode {
             background-color: #f5f5f5;
             color: #1a1a1a;
@@ -43,35 +44,35 @@
             background-color: #d1d5db;
         }
         
-        body.light-mode .category-card {
+        body.light-mode .attribute-card {
             background-color: #ffffff;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         
-        body.light-mode .category-title {
+        body.light-mode .attribute-title {
             color: #1a1a1a;
             border-bottom-color: #e5e5e5;
         }
         
-        body.light-mode .affix-table th {
+        body.light-mode .essence-table th {
             background-color: #e5e5e5;
             color: #1a1a1a;
         }
         
-        body.light-mode .affix-table td {
+        body.light-mode .essence-table td {
             border-color: #d1d5db;
         }
         
-        body.light-mode .affix-table th,
-        body.light-mode .affix-table td {
+        body.light-mode .essence-table th,
+        body.light-mode .essence-table td {
             border-color: #d1d5db;
         }
         
-        body.light-mode .affix-card {
+        body.light-mode .essence-card {
             background-color: #f0f0f0;
         }
         
-        body.light-mode .affix-card:hover {
+        body.light-mode .essence-card:hover {
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
         
@@ -85,12 +86,14 @@
         }
         
         body.light-mode .theme-toggle {
-            background-color: #3b82f6;
-            color: #ffffff;
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
         }
         
         body.light-mode .theme-toggle:hover {
-            background-color: #2563eb;
+            background-color: rgba(59, 130, 246, 0.25);
+            border-color: rgba(59, 130, 246, 0.5);
         }
         
         body.light-mode .row-header {
@@ -139,11 +142,86 @@
             color: #1a1a1a;
         }
         
-        .input-modal-affix {
+        .input-modal-essence-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+        
+        .input-modal-essence-wrapper {
+            position: relative;
+        }
+        
+        .input-modal-essence {
             font-size: 1.3rem;
             font-weight: 700;
             color: #3a86ff;
-            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        
+        .input-modal-essence:hover {
+            text-decoration: underline;
+        }
+        
+        .nav-btn {
+            position: absolute;
+            left: calc(100% + 0.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .nav-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            z-index: 3000;
+            cursor: pointer;
+            animation: fadeIn 0.3s ease;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .toast.fade-out {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        body.light-mode .toast {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a1a;
+            border: 1px solid #e5e7eb;
         }
         
         .input-modal-inputs {
@@ -153,7 +231,7 @@
             margin-bottom: 1rem;
         }
         
-        .input-modal-inputs uni-input {
+        .input-modal-inputs input {
             width: 50px;
             height: 50px;
             text-align: center;
@@ -165,13 +243,13 @@
             color: #ffffff;
         }
         
-        body.light-mode .input-modal-inputs uni-input {
+        body.light-mode .input-modal-inputs input {
             background-color: #f5f5f5;
             color: #1a1a1a;
             border-color: #d1d5db;
         }
         
-        .input-modal-inputs uni-input:focus {
+        .input-modal-inputs input:focus {
             outline: none;
             border-color: #3a86ff;
         }
@@ -222,7 +300,7 @@
             background-color: #dc2626;
         }
         
-        /* 已有数值列表 */
+        /* 已拥有基质列表 */
         .existing-list {
             display: flex;
             flex-wrap: wrap;
@@ -251,10 +329,14 @@
         }
         
         .existing-item .remove-btn {
-            font-size: 1.2rem;
+            font-size: 0.9rem;
             line-height: 1;
             cursor: pointer;
             opacity: 0.7;
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .existing-item:hover .remove-btn {
@@ -321,19 +403,134 @@
             transform: translateY(-1px);
         }
         
+        /* 筛选111按钮 */
+        .filter-111-btn {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border: 1px solid #9ca3af;
+            min-width: 44px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-111-btn:hover {
+            background-color: #d1d5db;
+        }
+        
+        .filter-111-btn.active {
+            background-color: #fca5a5;
+            border-color: #f87171;
+            color: #991b1b;
+        }
+        
+        /* 111高亮样式 */
+        .essence-card.highlight-111 {
+            background-color: #fca5a5 !important;
+            border-color: #f87171 !important;
+            color: #991b1b !important;
+        }
+        
+        .essence-card.highlight-111 .essence-name {
+            color: #991b1b !important;
+        }
+        
+        .essence-card.highlight-111 .essence-level {
+            color: #991b1b !important;
+        }
+        
+        body.light-mode .essence-card.highlight-111 {
+            background-color: #fca5a5 !important;
+            border-color: #f87171 !important;
+            color: #991b1b !important;
+        }
+        
+        body.light-mode .essence-card.highlight-111 .essence-name {
+            color: #991b1b !important;
+        }
+        
+        body.light-mode .essence-card.highlight-111 .essence-level {
+            color: #991b1b !important;
+        }
+        
         /* 主题切换按钮 */
         .theme-toggle {
-            background-color: #f59e0b;
-            color: #1e1e1e;
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
             min-width: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: all 0.3s ease;
         }
         
         .theme-toggle:hover {
-            background-color: #d97706;
-            transform: translateY(-1px);
+            background-color: rgba(245, 158, 11, 0.25);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+        
+        /* 头部布局 */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        /* 属性导航按钮 */
+        .attribute-nav {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .back-to-top-icon {
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .back-to-top-icon:hover {
+            color: #9ca3af;
+            transform: translateY(-2px);
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        body.light-mode .back-to-top-icon {
+            color: #9ca3af;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.light-mode .back-to-top-icon:hover {
+            color: #6b7280;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .attribute-nav-btn {
+            padding: 0.5rem 1rem;
+            background-color: #374151;
+            border: none;
+            border-radius: 6px;
+            color: #e5e7eb;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .attribute-nav-btn:hover {
+            background-color: #4b5563;
+            color: #ffffff;
+        }
+        
+        body.light-mode .attribute-nav-btn {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        
+        body.light-mode .attribute-nav-btn:hover {
+            background-color: #d1d5db;
+            color: #1f2937;
         }
         
         .theme-toggle .icon {
@@ -343,7 +540,7 @@
         /* 进度条 */
         .progress-container {
             flex: 1;
-            min-width: 200px;
+            min-width: 255px;
         }
         
         .progress-info {
@@ -354,19 +551,40 @@
             color: #9ca3af;
         }
         
+        .progress-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
         .progress-bar {
-            width: 100%;
+            flex: 1;
+            min-width: 200px;
             height: 8px;
             background-color: #374151;
             border-radius: 4px;
             overflow: hidden;
         }
         
+        .progress-percentage {
+            font-weight: 600;
+            transition: color 0.5s ease;
+            min-width: 55px;
+            text-align: right;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        
         .progress-fill {
             height: 100%;
-            background-color: #3a86ff;
             border-radius: 4px;
-            transition: width 0.3s ease;
+            transition: width 0.3s ease, background-color 0.5s ease;
+        }
+        
+        .progress-fill-rainbow {
+            background: linear-gradient(45deg, #ff0000, #ff8000, #ffff00, #00ff00, #0080ff, #8000ff, #ff0000, #ff8000, #ffff00);
+            background-size: 400% 100%;
+            animation: rainbowText 3s linear infinite;
         }
         
         /* 主内容区域 */
@@ -378,8 +596,8 @@
             margin-right: auto;
         }
         
-        /* 分类卡片 */
-        .category-card {
+        /* 属性卡片 */
+        .attribute-card {
             background-color: #1e1e1e;
             border-radius: 8px;
             padding: 1.5rem;
@@ -389,7 +607,7 @@
             min-width: 1600px;
         }
         
-        .category-title {
+        .attribute-title {
             font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 1rem;
@@ -398,16 +616,16 @@
             padding-bottom: 0.5rem;
         }
         
-        /* 词条表格布局 */
-        .affix-table {
+        /* 基质表格布局 */
+        .essence-table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 1rem;
             table-layout: fixed;
         }
         
-        .affix-table th,
-        .affix-table td {
+        .essence-table th,
+        .essence-table td {
             border: 1px solid #374151;
             padding: 0;
             text-align: center;
@@ -417,7 +635,7 @@
             white-space: nowrap;
         }
         
-        .affix-table th {
+        .essence-table th {
             background-color: #252525;
             font-weight: 600;
             font-size: 0.85rem;
@@ -427,8 +645,8 @@
             white-space: nowrap;
         }
         
-        /* 词条卡片 */
-        .affix-card {
+        /* 基质卡片 */
+        .essence-card {
             background-color: #2d2d2d;
             border: none;
             border-radius: 4px;
@@ -444,19 +662,19 @@
             box-sizing: border-box;
         }
         
-        .affix-card:hover {
+        .essence-card:hover {
             transform: scale(1.05);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
             z-index: 10;
         }
         
-        .affix-card.selected {
-            background-color: #3a86ff;
+        .essence-card.selected {
+            background-color: #4A90D9;
             color: white;
         }
         
-        body.light-mode .affix-card.selected {
-            background-color: #3a86ff;
+        body.light-mode .essence-card.selected {
+            background-color: #5B9BD5;
             color: white;
         }
         
@@ -502,105 +720,6 @@
             font-weight: 500;
             margin-bottom: 1rem;
             color: #e0e0e0;
-        }
-        
-        .main-attr-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
-        }
-        
-        .attr-checkbox {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 4px;
-            transition: background-color 0.2s ease;
-        }
-        
-        .attr-checkbox:hover {
-            background-color: #374151;
-        }
-        
-        .attr-checkbox uni-input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: #3a86ff;
-        }
-        
-        .attr-checkbox span {
-            font-size: 0.9rem;
-        }
-        
-        /* 副属性标签页 */
-        .sub-attr-tabs {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-        
-        .tab-btn {
-            padding: 0.5rem 1rem;
-            border: 1px solid #374151;
-            border-radius: 4px;
-            background-color: #2d2d2d;
-            color: #e0e0e0;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .tab-btn:hover {
-            background-color: #374151;
-        }
-        
-        .tab-btn.active {
-            background-color: #3a86ff;
-            border-color: #3a86ff;
-            color: white;
-        }
-        
-        .sub-attr-content {
-            position: relative;
-        }
-        
-        .sub-attr-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            padding: 1rem;
-            background-color: #2d2d2d;
-            border-radius: 4px;
-            display: none;
-        }
-        
-        .sub-attr-grid.active {
-            display: grid;
-        }
-        
-        .sub-attr-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 4px;
-            transition: background-color 0.2s ease;
-        }
-        
-        .sub-attr-item:hover {
-            background-color: #374151;
-        }
-        
-        .sub-attr-item uni-input[type="radio"] {
-            width: 18px;
-            height: 18px;
-            accent-color: #3a86ff;
-        }
-        
-        .sub-attr-item span {
-            font-size: 0.9rem;
         }
         
         /* 推荐按钮 */
@@ -714,7 +833,8 @@
         }
         
         body.light-mode .config-title,
-        body.light-mode .recommend-title {
+        body.light-mode .recommend-title,
+        body.light-mode .recent-essences-title {
             color: #1a1a1a;
         }
         
@@ -722,30 +842,17 @@
             border-top-color: #e5e5e5;
         }
         
-        body.light-mode .config-subtitle {
-            color: #374151;
-        }
-        
-        body.light-mode .attr-checkbox:hover {
+        body.light-mode .recent-essence-item {
             background-color: #f3f4f6;
-        }
-        
-        body.light-mode .tab-btn {
-            background-color: #f3f4f6;
-            color: #374151;
             border-color: #d1d5db;
         }
         
-        body.light-mode .tab-btn:hover {
-            background-color: #e5e7eb;
+        body.light-mode .recent-essence-values {
+            color: #6b7280;
         }
         
-        body.light-mode .sub-attr-grid {
-            background-color: #f3f4f6;
-        }
-        
-        body.light-mode .sub-attr-item:hover {
-            background-color: #e5e7eb;
+        body.light-mode .config-subtitle {
+            color: #374151;
         }
         
         body.light-mode .recommend-input {
@@ -792,14 +899,6 @@
                 min-width: 1600px;
             }
             
-            .main-attr-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .sub-attr-grid {
-                grid-template-columns: 1fr;
-            }
-            
             .recommend-buttons {
                 flex-direction: column;
                 align-items: stretch;
@@ -814,7 +913,117 @@
             }
         }
         
-        .affix-card.selected::after {
+        /* 最近获得的基质样式 */
+        .recent-essences-container {
+            margin-top: 2rem;
+        }
+        
+        .recent-essences-header {
+            display: flex;
+            align-items: center;
+            margin: 2rem 0 1.5rem 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid #374151;
+        }
+        
+        .recent-essences-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            color: #ffffff;
+        }
+        
+        .recent-essences-clear-btn {
+            margin-left: 0.75rem;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            font-size: 1.2rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .recent-essences-clear-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        
+        body.light-mode .recent-essences-header {
+            border-top-color: #e5e7eb;
+        }
+        
+        body.light-mode .recent-essences-clear-btn {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        
+        body.light-mode .recent-essences-clear-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        
+        .recent-essences-list {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+        
+        .recent-essence-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 0.75rem;
+            background-color: #252525;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            min-width: 120px;
+            transition: all 0.2s ease;
+        }
+        
+        .recent-essence-item:hover {
+            background-color: #2f2f2f;
+            border-color: #4a4a4a;
+        }
+        
+        body.light-mode .recent-essence-item:hover {
+            background-color: #e5e7eb;
+            border-color: #9ca3af;
+        }
+        
+        .recent-essence-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #10b981;
+        }
+        
+        .recent-essence-values {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: 0.5rem;
+        }
+        
+        .recent-essence-value {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #9ca3af;
+        }
+        
+        body.light-mode .recent-essence-value {
+            color: #6b7280;
+        }
+        
+        .essence-card.selected::after {
             content: '✓';
             position: absolute;
             top: 2px;
@@ -823,13 +1032,13 @@
             font-weight: bold;
         }
         
-        .affix-name {
+        .essence-name {
             font-size: 0.85rem;
             font-weight: 500;
             white-space: nowrap;
         }
         
-        .affix-content {
+        .essence-content {
             display: flex;
             flex-direction: row;
             align-items: center;
@@ -838,14 +1047,14 @@
             padding: 0 0.5rem;
         }
         
-        .affix-levels {
+        .essence-levels {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             margin-left: 0.5rem;
         }
         
-        .affix-level {
+        .essence-level {
             font-size: 0.85rem;
             font-weight: 500;
         }
@@ -872,59 +1081,59 @@
                 min-width: 1600px;
             }
             
-            .affix-table {
+            .essence-table {
                 font-size: 0.7rem;
                 table-layout: fixed;
             }
             
-            .affix-table th,
-            .affix-table td {
+            .essence-table th,
+            .essence-table td {
                 padding: 0;
                 width: 90px;
                 height: 40px;
                 white-space: nowrap;
             }
             
-            .affix-table th {
+            .essence-table th {
                 font-size: 0.7rem;
                 width: 90px;
                 height: 35px;
                 white-space: nowrap;
             }
             
-            .affix-card {
+            .essence-card {
                 padding: 0.2rem;
             }
             
-            .affix-name {
+            .essence-name {
                 font-size: 0.7rem;
             }
         }
         
         @media (max-width: 480px) {
-            .affix-table {
+            .essence-table {
                 font-size: 0.6rem;
             }
             
-            .affix-table th,
-            .affix-table td {
+            .essence-table th,
+            .essence-table td {
                 width: 80px;
                 height: 35px;
                 white-space: nowrap;
             }
             
-            .affix-table th {
+            .essence-table th {
                 font-size: 0.6rem;
                 width: 80px;
                 height: 30px;
                 white-space: nowrap;
             }
             
-            .affix-card {
+            .essence-card {
                 padding: 0.1rem;
             }
             
-            .affix-name {
+            .essence-name {
                 font-size: 0.6rem;
             }
         }
@@ -1000,7 +1209,7 @@
             margin-bottom: 1rem;
         }
         
-        .modal-body uni-textarea {
+        .modal-body textarea {
             width: 100%;
             padding: 0.5rem;
             border: 1px solid #374151;
@@ -1011,7 +1220,7 @@
             resize: vertical;
         }
         
-        body.light-mode .modal-body uni-textarea {
+        body.light-mode .modal-body textarea {
             background-color: #f5f5f5;
             color: #1a1a1a;
             border-color: #d1d5db;
@@ -1022,33 +1231,343 @@
             justify-content: flex-end;
             gap: 1rem;
         }
-        
+
+        /* ========== 四阶段卡片样式 ========== */
+        .stage-overview {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stage-card {
+            flex: 1;
+            min-width: 130px;
+            background: #252525;
+            border-radius: 12px;
+            padding: 1rem 0.8rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .stage-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .stage-card .stage-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .stage-card .stage-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .stage-card .stage-range {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 0.2rem;
+        }
+
+        .stage-card .stage-speed {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .stage-card .stage-desc {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* 阶段主题色 */
+        .stage-card[data-stage="0"] { border-top: 3px solid #10b981; }
+        .stage-card[data-stage="0"] .stage-speed { color: #10b981; }
+        .stage-card[data-stage="1"] { border-top: 3px solid #3a86ff; }
+        .stage-card[data-stage="1"] .stage-speed { color: #3a86ff; }
+        .stage-card[data-stage="2"] { border-top: 3px solid #f59e0b; }
+        .stage-card[data-stage="2"] .stage-speed { color: #f59e0b; }
+        .stage-card[data-stage="3"] { border-top: 3px solid #ef4444; }
+        .stage-card[data-stage="3"] .stage-speed { color: #ef4444; }
+
+        /* 当前阶段高亮 */
+        .stage-card.current-stage {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: #f59e0b !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
+        }
+
+        /* ========== 计算结果显示区 ========== */
+        .calc-display-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        /* 全收集计算器区域居中 */
+        #calcSection .config-title {
+            text-align: center;
+        }
+
+        #calcSection .recommend-buttons {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        #remainingDaysDisplay {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f59e0b;
+        }
+
+        /* ========== 里程碑面板样式 ========== */
+        .milestone-panel {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border: 1px solid #374151;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .milestone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .milestone-header h3 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+
+        .stage-badge {
+            background: #f59e0b;
+            color: #000;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .milestone-summary {
+            color: #9ca3af;
+            margin-bottom: 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        .milestone-summary strong {
+            color: #ffffff;
+        }
+
+        .milestone-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.7rem 1rem;
+            background: #252525;
+            border-radius: 8px;
+            border-left: 4px solid #3a86ff;
+            transition: background 0.2s ease;
+        }
+
+        .milestone-item:hover {
+            background: #2f2f2f;
+        }
+
+        .milestone-item.phase-final {
+            border-left-color: #ef4444;
+        }
+
+        .milestone-item.phase-complete {
+            position: relative;
+            border-left-color: transparent;
+            overflow: hidden;
+        }
+
+        .milestone-item.phase-complete::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #ff0000, #ff8000, #ffff00, #00ff00, #0080ff, #8000ff, #ff0000);
+            background-size: 100% 300%;
+            animation: rainbowBorder 3s linear infinite;
+        }
+
+        @keyframes rainbowBorder {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 300%; }
+        }
+
+        /* 祝贺文字斜着的RGB炫彩渐变 */
+        .congratulation-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline;
+        }
+
+        .congratulation-text-inner {
+            background: linear-gradient(45deg, #ff0000, #ff8000, #ffff00, #00ff00, #0080ff, #8000ff, #ff0000, #ff8000, #ffff00);
+            background-size: 400% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbowText 3s linear infinite;
+        }
+
+        @keyframes rainbowText {
+            0% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .milestone-item.phase-growth {
+            border-left-color: #10b981;
+        }
+
+        .milestone-item.phase-harvest {
+            border-left-color: #3a86ff;
+        }
+
+        .milestone-item.phase-targeted {
+            border-left-color: #f59e0b;
+        }
+
+        .milestone-icon {
+            font-size: 1.3rem;
+            width: 32px;
+            text-align: center;
+        }
+
+        .milestone-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .milestone-text strong {
+            color: #ffffff;
+        }
+
+        .milestone-days {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .milestone-days strong {
+            color: #ffffff;
+        }
+
+        .milestone-date {
+            color: #6b7280;
+            font-size: 0.8rem;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        /* ========== 日间模式覆盖 ========== */
+        body.light-mode .stage-card {
+            background: #f9fafb;
+        }
+        body.light-mode .stage-card .stage-name {
+            color: #1a1a1a;
+        }
+        body.light-mode .stage-card.current-stage {
+            background: rgba(245, 158, 11, 0.08);
+        }
+        body.light-mode .milestone-panel {
+            background: #ffffff;
+            border-color: #d1d5db;
+        }
+        body.light-mode .milestone-header h3 {
+            color: #1a1a1a;
+        }
+        body.light-mode .milestone-summary strong {
+            color: #1a1a1a;
+        }
+        body.light-mode .milestone-item {
+            background: #f9fafb;
+        }
+        body.light-mode .milestone-item:hover {
+            background: #f3f4f6;
+        }
+        body.light-mode .milestone-text strong {
+            color: #1a1a1a;
+        }
+        body.light-mode .milestone-days strong {
+            color: #1a1a1a;
+        }
 
     </style>
 </head>
 <body>
     <!-- 顶部标题栏 -->
     <header class="header">
-        <h1>基质词条统计</h1>
+        <div class="header-left">
+            <h1>武器基质统计</h1>
+            <div class="attribute-nav">
+                <span class="back-to-top-icon" title="回到顶部">⬆</span>
+                <button class="attribute-nav-btn" data-attribute="agility">敏</button>
+                <button class="attribute-nav-btn" data-attribute="strength">力</button>
+                <button class="attribute-nav-btn" data-attribute="will">意</button>
+                <button class="attribute-nav-btn" data-attribute="intellect">智</button>
+                <button class="attribute-nav-btn" data-attribute="main">主</button>
+            </div>
+        </div>
         <div class="controls">
             <button class="btn btn-primary" id="selectAllBtn">全选</button>
-            <button class="btn btn-secondary" id="resetBtn">重置</button>
+            <button class="btn btn-secondary" id="randomBtn">随机</button>
+            <button class="btn btn-secondary" id="resetBtn">清空</button>
             <button class="btn btn-secondary" id="exportBtn">导出</button>
             <button class="btn btn-secondary" id="importBtn">导入</button>
             <button class="btn btn-secondary" id="logImportBtn">导入日志</button>
             <button class="btn btn-secondary" id="textImportBtn">导入文本</button>
             <input type="file" id="importFile" accept=".json" style="display: none;">
             <input type="file" id="logFile" accept=".log" style="display: none;">
+            <button class="btn filter-111-btn" id="filter111Btn">111</button>
             <button class="btn theme-toggle" id="themeToggle">
                 <span class="icon">🌙</span>
             </button>
+            <button class="btn filter-111-btn" id="calcNavBtn" title="全收集计算器">⏳</button>
             <div class="progress-container">
                 <div class="progress-info">
                     <span>已收集: <span id="collectedCount">0</span></span>
                     <span>总数: <span id="totalCount">0</span></span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="progressPercentage" class="progress-percentage">0%</span>
                 </div>
             </div>
         </div>
@@ -1078,14 +1597,28 @@
         <div class="recommend-system-container">
             <h2 class="config-title">地图刷取推荐</h2>
             <div class="recommend-buttons">
-                <input type="text" id="targetAffix" placeholder="输入目标组合（如：敏攻强）" class="recommend-input">
-                <button class="btn btn-primary" id="recommendBtn">推荐</button>
-                <button class="btn btn-secondary" id="autoRecommendBtn">智能推荐</button>
+                <input type="text" id="targetEssence" placeholder="输入目标基质属性（如：敏攻强）" class="recommend-input">
+                <button class="btn btn-primary" id="recommendBtn">精准推荐</button>
+                <button class="btn btn-secondary" id="autoRecommendBtn">全局推荐</button>
             </div>
             
-            <h2 class="recommend-title">推荐关卡</h2>
+            <h2 class="recommend-title">
+                推荐关卡
+                <span class="owned-warning" id="ownedWarning" style="display: none; color: #ef4444; font-weight: 600; font-size: 0.9rem; margin-left: 1rem;"></span>
+            </h2>
             <div class="recommend-list" id="recommendList">
                 <!-- 推荐结果将通过JS生成 -->
+            </div>
+            
+            <!-- 最近获得的基质 -->
+            <div class="recent-essences-container" id="recentEssencesContainer" style="display: none;">
+                <div class="recent-essences-header">
+                    <h3 class="recent-essences-title">最近获得的基质</h3>
+                    <button class="recent-essences-clear-btn" id="clearRecentEssencesBtn" title="清除最近获得的基质">×</button>
+                </div>
+                <div class="recent-essences-list" id="recentEssencesList">
+                    <!-- 最近基质将通过JS生成 -->
+                </div>
             </div>
         </div>
     </section>
@@ -1093,10 +1626,15 @@
     <!-- 输入框弹窗 -->
     <div class="input-modal" id="inputModal">
             <div class="input-modal-content">
-                <div class="input-modal-title">请输入数值</div>
-                <div class="input-modal-affix" id="modalAffixName">敏攻强</div>
+                <div class="input-modal-title">请输入等级</div>
+                <div class="input-modal-essence-container">
+                        <div class="input-modal-essence-wrapper">
+                            <div class="input-modal-essence" id="modalEssenceName">敏攻强</div>
+                            <span class="nav-btn" id="navBtn">GO!</span>
+                        </div>
+                    </div>
                 <div class="input-modal-existing" id="existingValues" style="margin: 0.5rem 0; font-size: 0.9rem; color: #9ca3af; display: none;">
-                    <div>已有数值：</div>
+                    <div>已有等级：</div>
                     <div class="existing-list" id="existingList"></div>
                 </div>
                 <div class="input-modal-inputs">
@@ -1105,8 +1643,7 @@
                     <input type="number" id="input3" min="1" max="3" value="1" maxlength="1" inputmode="numeric" pattern="[1-3]">
                 </div>
                 <div class="input-modal-buttons">
-                    <button class="btn btn-confirm" id="confirmBtn">确认</button>
-                    <button class="btn btn-secondary" id="addBtn">新增</button>
+                    <button class="btn btn-confirm" id="confirmBtn">确定</button>
                     <button class="btn btn-delete" id="deleteBtn">删除</button>
                     <button class="btn btn-cancel" id="cancelBtn">取消</button>
                 </div>
@@ -1120,54 +1657,50 @@
     
     <script>
         // 1. 定义所有可能的副属性（用于生成选择器选项）
-        const allAddProps = ["攻击提升", "灼热伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升", "生命提升", "物理伤害提升", "暴击率提升", "治疗效率提升"];
-        const allSkillProps = ["强攻", "压制", "追袭", "粉碎", "巧技", "迸发", "流转", "效益", "昂扬", "附术", "医疗", "切骨", "残暴", "夜幕"];
-        
         // 属性映射表：属性名称到对应的ID和前缀/后缀
         const attributeMap = {
-            // 主属性
-            '敏捷提升': { type: 'category', id: 'agility', prefix: '敏' },
-            '力量提升': { type: 'category', id: 'strength', prefix: '力' },
-            '意志提升': { type: 'category', id: 'will', prefix: '意' },
-            '智识提升': { type: 'category', id: 'intelligence', prefix: '智' },
-            '主能力提升': { type: 'category', id: 'main', prefix: '主' },
+            // 基础属性 (Attribute Stats)
+            '敏捷提升': { type: 'attribute', id: 'agility', prefix: '敏' },
+            '力量提升': { type: 'attribute', id: 'strength', prefix: '力' },
+            '意志提升': { type: 'attribute', id: 'will', prefix: '意' },
+            '智识提升': { type: 'attribute', id: 'intellect', prefix: '智' },
+            '主能力提升': { type: 'attribute', id: 'main', prefix: '主' },
             
-            // 附加属性
-            '攻击提升': { type: 'attribute', id: 'attack', suffix: '攻' },
-            '生命提升': { type: 'attribute', id: 'life', suffix: '生' },
-            '物理伤害提升': { type: 'attribute', id: 'physical', suffix: '物' },
-            '灼热伤害提升': { type: 'attribute', id: 'fire', suffix: '灼' },
-            '电磁伤害提升': { type: 'attribute', id: 'electro', suffix: '电' },
-            '寒冷伤害提升': { type: 'attribute', id: 'cold', suffix: '寒' },
-            '自然伤害提升': { type: 'attribute', id: 'nature', suffix: '自' },
-            '暴击率提升': { type: 'attribute', id: 'crit', suffix: '暴' },
-            '源石技艺提升': { type: 'attribute', id: 'origin', suffix: '源' },
-            '终结技充能效率提升': { type: 'attribute', id: 'ultimate', suffix: '终' },
-            '终结技充能效率': { type: 'attribute', id: 'ultimate', suffix: '终' },
-            '法术伤害提升': { type: 'attribute', id: 'magic', suffix: '法' },
-            '治疗效率提升': { type: 'attribute', id: 'heal', suffix: '治' },
+            // 附加属性 (Secondary Stats)
+            '攻击提升': { type: 'secondary', id: 'attack', suffix: '攻' },
+            '生命提升': { type: 'secondary', id: 'hp', suffix: '生' },
+            '物理伤害提升': { type: 'secondary', id: 'physical', suffix: '物' },
+            '灼热伤害提升': { type: 'secondary', id: 'heat', suffix: '灼' },
+            '电磁伤害提升': { type: 'secondary', id: 'electric', suffix: '电' },
+            '寒冷伤害提升': { type: 'secondary', id: 'cryo', suffix: '寒' },
+            '自然伤害提升': { type: 'secondary', id: 'nature', suffix: '自' },
+            '暴击率提升': { type: 'secondary', id: 'critical', suffix: '暴' },
+            '源石技艺提升': { type: 'secondary', id: 'arts', suffix: '源' },
+            '终结技充能效率提升': { type: 'secondary', id: 'ultimate', suffix: '终' },
+            '法术伤害提升': { type: 'secondary', id: 'artsdmg', suffix: '法' },
+            '治疗效率提升': { type: 'secondary', id: 'treatment', suffix: '治' },
             
-            // 技能属性
-            '强攻': { type: 'skill', id: 'strong', suffix: '强' },
-            '压制': { type: 'skill', id: 'suppress', suffix: '压' },
-            '追袭': { type: 'skill', id: 'pursue', suffix: '追' },
-            '粉碎': { type: 'skill', id: 'crush', suffix: '粉' },
-            '昂扬': { type: 'skill', id: '昂扬', suffix: '昂' },
-            '巧技': { type: 'skill', id: 'skill', suffix: '巧' },
-            '残暴': { type: 'skill', id: 'brutal', suffix: '残' },
-            '附术': { type: 'skill', id: 'attach', suffix: '附' },
-            '医疗': { type: 'skill', id: 'medical', suffix: '医' },
-            '切骨': { type: 'skill', id: 'bone', suffix: '切' },
-            '迸发': { type: 'skill', id: 'burst', suffix: '迸' },
-            '进发': { type: 'skill', id: 'burst', suffix: '迸' },
-            '夜幕': { type: 'skill', id: 'night', suffix: '夜' },
+            // 技能属性 (Skill Stats)
+            '强攻': { type: 'skill', id: 'assault', suffix: '强' },
+            '压制': { type: 'skill', id: 'suppression', suffix: '压' },
+            '追袭': { type: 'skill', id: 'pursuit', suffix: '追' },
+            '粉碎': { type: 'skill', id: 'crusher', suffix: '粉' },
+            '昂扬': { type: 'skill', id: 'inspiring', suffix: '昂' },
+            '巧技': { type: 'skill', id: 'combative', suffix: '巧' },
+            '残暴': { type: 'skill', id: 'brutality', suffix: '残' },
+            '附术': { type: 'skill', id: 'infliction', suffix: '附' },
+            '医疗': { type: 'skill', id: 'medicant', suffix: '医' },
+            '切骨': { type: 'skill', id: 'fracture', suffix: '切' },
+            '迸发': { type: 'skill', id: 'detonate', suffix: '迸' },
+            '进发': { type: 'skill', id: 'detonate', suffix: '迸' },
+            '夜幕': { type: 'skill', id: 'twilight', suffix: '夜' },
             '流转': { type: 'skill', id: 'flow', suffix: '流' },
-            '效益': { type: 'skill', id: 'benefit', suffix: '效' }
+            '效益': { type: 'skill', id: 'efficacy', suffix: '效' }
         };
         
         // 解析文本输入的日志
         const parseLogText = (text) => {
-            console.log('开始解析文本日志');
+
             let processedCount = 0;
             
             // 按行分割文本
@@ -1181,22 +1714,22 @@
                 return;
             }
             
-            console.log('找到', skillLines.length, '条技能信息');
+            
             
             // 处理每一行技能信息
             skillLines.forEach(line => {
-                console.log('处理技能行:', line);
+
                 
                 // 提取技能部分 - 修改正则以匹配整行
                 const skillPart = line.match(/OCR到技能：(.+)/);
                 if (skillPart) {
                     const skills = skillPart[1].split('|');
                     
-                    // 分离主属性、附加属性和技能属性
-                    let categoryId = '';
-                    let categoryPrefix = '';
+                    // 分离基础属性、附加属性和技能属性
                     let attributeId = '';
-                    let attributeSuffix = '';
+                    let attributePrefix = '';
+                    let secondaryId = '';
+                    let secondarySuffix = '';
                     let skillId = '';
                     let skillSuffix = '';
                     const levels = [];
@@ -1208,16 +1741,16 @@
                             const name = match[1].trim();
                             const level = match[2].replace('+', '');
                             
-                            console.log('解析技能:', name, level);
+
                             
                             if (attributeMap[name]) {
                                 const info = attributeMap[name];
-                                if (info.type === 'category') {
-                                    categoryId = info.id;
-                                    categoryPrefix = info.prefix;
-                                } else if (info.type === 'attribute') {
+                                if (info.type === 'attribute') {
                                     attributeId = info.id;
-                                    attributeSuffix = info.suffix;
+                                    attributePrefix = info.prefix;
+                                } else if (info.type === 'secondary') {
+                                    secondaryId = info.id;
+                                    secondarySuffix = info.suffix;
                                 } else if (info.type === 'skill') {
                                     skillId = info.id;
                                     skillSuffix = info.suffix;
@@ -1228,44 +1761,44 @@
                     });
                     
                     // 生成词条ID和等级
-                    if (categoryId && attributeId && skillId && levels.length === 3) {
-                        const affixId = `${categoryId}-${attributeId}-${skillId}`;
-                        const affixBaseName = categoryPrefix + attributeSuffix + skillSuffix;
+                    if (attributeId && secondaryId && skillId && levels.length === 3) {
+                        const essenceId = `${attributeId}-${secondaryId}-${skillId}`;
+                        const essenceBaseName = attributePrefix + secondarySuffix + skillSuffix;
                         const levelValue = levels.join('');
                         
-                        console.log(`生成组合 ${affixBaseName} 等级 ${levelValue}`);
+
                         
-                        // 确保affixData[affixId]是数组
-                        if (!affixData[affixId]) {
-                            affixData[affixId] = [];
+                        // 确保essenceData[essenceId]是数组
+                        if (!essenceData[essenceId]) {
+                            essenceData[essenceId] = [];
                         }
                         
                         // 检查是否已存在相同等级
-                        if (!affixData[affixId].includes(levelValue)) {
+                        if (!essenceData[essenceId].includes(levelValue)) {
                             // 添加新值
-                            affixData[affixId].push(levelValue);
+                            essenceData[essenceId].push(levelValue);
                             
                             // 按照分数排序：前两位直接对应积分，第三位乘2
-                            affixData[affixId].sort((a, b) => {
+                            essenceData[essenceId].sort((a, b) => {
                                 const scoreA = parseInt(a[0]) + parseInt(a[1]) + parseInt(a[2]) * 2;
                                 const scoreB = parseInt(b[0]) + parseInt(b[1]) + parseInt(b[2]) * 2;
                                 return scoreB - scoreA; // 降序排列
                             });
                             
                             // 如果超过5条数据，只保留前5条
-                            if (affixData[affixId].length > 5) {
-                                affixData[affixId] = affixData[affixId].slice(0, 5);
-                                console.log(`组合 ${affixBaseName} 已超过5条数据，只保留积分最高的5条`);
+                            if (essenceData[essenceId].length > 5) {
+                                essenceData[essenceId] = essenceData[essenceId].slice(0, 5);
+
                             }
                             
-                            updateAffixCardDisplay(affixId, affixBaseName);
-                            console.log(`已添加组合 ${affixBaseName} 等级 ${levelValue}`);
+                            updateEssenceCardDisplay(essenceId, essenceBaseName);
+
                             processedCount++;
                         } else {
-                            console.log(`组合 ${affixBaseName} 等级 ${levelValue} 已存在`);
+
                         }
                     } else {
-                        console.log('无法生成词条，缺少必要信息');
+
                     }
                 }
             });
@@ -1273,144 +1806,362 @@
             // 保存数据并更新进度
             saveToLocalStorage();
             updateProgress();
+            
+            // 关闭筛选功能
+            const filterBtn = document.getElementById('filter111Btn');
+            filterBtn.classList.remove('active');
+            document.querySelectorAll('.essence-card').forEach(card => {
+                card.classList.remove('highlight-111');
+            });
+            
             alert(`文本解析完成，已处理 ${processedCount} 条属性信息`);
         };
 
         // 2. 录入关卡掉落数据
         const stageData = {
             "枢纽区": {
-                add: ["攻击提升", "灼热伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升"],
+                secondary: ["攻击提升", "灼热伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升"],
                 skill: ["强攻", "压制", "追袭", "粉碎", "巧技", "迸发", "流转", "效益"]
             },
             "源石研究园": {
-                add: ["攻击提升", "物理伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升"],
+                secondary: ["攻击提升", "物理伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升"],
                 skill: ["压制", "追袭", "昂扬", "巧技", "附术", "医疗", "切骨", "效益"]
             },
             "矿脉源区": {
-                add: ["生命提升", "物理伤害提升", "灼热伤害提升", "寒冷伤害提升", "自然伤害提升", "暴击率提升", "源石技艺提升", "治疗效率提升"],
+                secondary: ["生命提升", "物理伤害提升", "灼热伤害提升", "寒冷伤害提升", "自然伤害提升", "暴击率提升", "源石技艺提升", "治疗效率提升"],
                 skill: ["强攻", "压制", "巧技", "残暴", "附术", "迸发", "夜幕", "效益"]
             },
             "供能高地": {
-                add: ["攻击提升", "生命提升", "物理伤害提升", "灼热伤害提升", "自然伤害提升", "暴击率提升", "源石技艺提升", "治疗效率提升"],
+                secondary: ["攻击提升", "生命提升", "物理伤害提升", "灼热伤害提升", "自然伤害提升", "暴击率提升", "源石技艺提升", "治疗效率提升"],
                 skill: ["追袭", "粉碎", "昂扬", "残暴", "附术", "医疗", "切骨", "流转"]
             },
             "武陵城": {
-                add: ["攻击提升", "生命提升", "电磁伤害提升", "寒冷伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升", "治疗效率提升"],
+                secondary: ["攻击提升", "生命提升", "电磁伤害提升", "寒冷伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升", "治疗效率提升"],
                 skill: ["强攻", "粉碎", "残暴", "医疗", "切骨", "迸发", "夜幕", "流转"]
             },
             "清波寨": {
-                add: ["生命提升", "物理伤害提升", "电磁伤害提升", "寒冷伤害提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升", "治疗效率提升"],
+                secondary: ["生命提升", "物理伤害提升", "电磁伤害提升", "寒冷伤害提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升", "治疗效率提升"],
                 skill: ["压制", "粉碎", "昂扬", "巧技", "医疗", "切骨", "迸发", "夜幕"]
             },
             "首墩": {
-                add: ["攻击提升", "物理伤害提升", "灼热伤害提升", "电磁伤害提升", "自然伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升"],
+                secondary: ["攻击提升", "物理伤害提升", "灼热伤害提升", "电磁伤害提升", "自然伤害提升", "暴击率提升", "终结技充能效率提升", "法术伤害提升"],
                 skill: ["强攻", "追袭", "昂扬", "残暴", "附术", "夜幕", "流转", "效益"]
+            },
+            "试验园区": {
+                secondary: ["生命提升", "灼热伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "源石技艺提升", "终结技充能效率提升", "治疗效率提升"],
+                skill: ["压制", "粉碎", "巧技", "残暴", "附术", "切骨", "夜幕", "流转"]
+            },
+            "藏剑谷": {
+                secondary: ["攻击提升", "生命提升", "物理伤害提升", "灼热伤害提升", "寒冷伤害提升", "自然伤害提升", "源石技艺提升", "治疗效率提升"],
+                skill: ["强攻", "追袭", "昂扬", "巧技", "医疗", "切骨", "迸发", "效益"]
             }
         };
 
         // 数据结构
         const data = {
-            // 5大分类
-            categories: [
+            // 5个基础属性
+            attribute: [
                 { id: 'agility', name: '敏捷', prefix: '敏' },
                 { id: 'strength', name: '力量', prefix: '力' },
                 { id: 'will', name: '意志', prefix: '意' },
-                { id: 'intelligence', name: '智识', prefix: '智' },
+                { id: 'intellect', name: '智识', prefix: '智' },
                 { id: 'main', name: '主能力', prefix: '主' }
             ],
             
-            // 13个属性列
-            attributes: [
+            // 12个附加属性
+            secondary: [
                 { id: 'attack', name: '攻击提升', suffix: '攻' },
-                { id: 'life', name: '生命提升', suffix: '生' },
+                { id: 'hp', name: '生命提升', suffix: '生' },
                 { id: 'physical', name: '物理伤害提升', suffix: '物' },
-                { id: 'fire', name: '灼热伤害提升', suffix: '灼' },
-                { id: 'electro', name: '电磁伤害提升', suffix: '电' },
-                { id: 'cold', name: '寒冷伤害提升', suffix: '寒' },
+                { id: 'heat', name: '灼热伤害提升', suffix: '灼' },
+                { id: 'electric', name: '电磁伤害提升', suffix: '电' },
+                { id: 'cryo', name: '寒冷伤害提升', suffix: '寒' },
                 { id: 'nature', name: '自然伤害提升', suffix: '自' },
-                { id: 'crit', name: '暴击率提升', suffix: '暴' },
-                { id: 'origin', name: '源石技艺提升', suffix: '源' },
+                { id: 'critical', name: '暴击率提升', suffix: '暴' },
+                { id: 'arts', name: '源石技艺提升', suffix: '源' },
                 { id: 'ultimate', name: '终结技充能效率提升', suffix: '终' },
-                { id: 'magic', name: '法术伤害提升', suffix: '法' },
-                { id: 'heal', name: '治疗效率提升', suffix: '治' }
+                { id: 'artsdmg', name: '法术伤害提升', suffix: '法' },
+                { id: 'treatment', name: '治疗效率提升', suffix: '治' }
             ],
             
-            // 15个词条行
-            suffixes: [
-                { id: 'strong', name: '强攻', suffix: '强' },
-                { id: 'suppress', name: '压制', suffix: '压' },
-                { id: 'pursue', name: '追袭', suffix: '追' },
-                { id: 'crush', name: '粉碎', suffix: '粉' },
-                { id: '昂扬', name: '昂扬', suffix: '昂' },
-                { id: 'skill', name: '巧技', suffix: '巧' },
-                { id: 'brutal', name: '残暴', suffix: '残' },
-                { id: 'attach', name: '附术', suffix: '附' },
-                { id: 'medical', name: '医疗', suffix: '医' },
-                { id: 'bone', name: '切骨', suffix: '切' },
-                { id: 'burst', name: '迸发', suffix: '迸' },
-                { id: 'night', name: '夜幕', suffix: '夜' },
+            // 14个技能属性
+            skill: [
+                { id: 'assault', name: '强攻', suffix: '强' },
+                { id: 'suppression', name: '压制', suffix: '压' },
+                { id: 'pursuit', name: '追袭', suffix: '追' },
+                { id: 'crusher', name: '粉碎', suffix: '粉' },
+                { id: 'inspiring', name: '昂扬', suffix: '昂' },
+                { id: 'combative', name: '巧技', suffix: '巧' },
+                { id: 'brutality', name: '残暴', suffix: '残' },
+                { id: 'infliction', name: '附术', suffix: '附' },
+                { id: 'medicant', name: '医疗', suffix: '医' },
+                { id: 'fracture', name: '切骨', suffix: '切' },
+                { id: 'detonate', name: '迸发', suffix: '迸' },
+                { id: 'twilight', name: '夜幕', suffix: '夜' },
                 { id: 'flow', name: '流转', suffix: '流' },
-                { id: 'benefit', name: '效益', suffix: '效' }
+                { id: 'efficacy', name: '效益', suffix: '效' }
             ]
         };
         
+        // 从data对象提取属性名称数组（用于排序和比较）
+        const allAddProps = data.secondary.map(item => item.name);
+        const allSkillProps = data.skill.map(item => item.name);
+        
+        // 旧版ID到新版ID的映射表
+        const idMigration = {
+            attribute: {
+                intelligence: 'intellect'
+            },
+            secondary: {
+                life: 'hp',
+                fire: 'heat',
+                electro: 'electric',
+                cold: 'cryo',
+                crit: 'critical',
+                origin: 'arts',
+                magic: 'artsdmg',
+                heal: 'treatment'
+            },
+            skill: {
+                strong: 'assault',
+                suppress: 'suppression',
+                pursue: 'pursuit',
+                crush: 'crusher',
+                high: 'inspiring',
+                skill: 'combative',
+                brutal: 'brutality',
+                attach: 'infliction',
+                medical: 'medicant',
+                bone: 'fracture',
+                burst: 'detonate',
+                night: 'twilight',
+                benefit: 'efficacy'
+            }
+        };
+        
         // 生成所有词条组合
-        const generateAffixes = () => {
-            const affixes = [];
+        const generateEssences = () => {
+            const essences = [];
             
-            data.categories.forEach(category => {
-                data.attributes.forEach(attribute => {
-                    data.suffixes.forEach(suffix => {
-                        const affixName = category.prefix + attribute.suffix + suffix.suffix;
-                        affixes.push({
-                            id: `${category.id}-${attribute.id}-${suffix.id}`,
-                            name: affixName,
-                            category: category.id,
-                            attribute: attribute.id,
-                            suffix: suffix.id
+            data.attribute.forEach(attr => {
+                data.secondary.forEach(sec => {
+                    data.skill.forEach(skl => {
+                        const essenceName = attr.prefix + sec.suffix + skl.suffix;
+                        essences.push({
+                            id: `${attr.id}-${sec.id}-${skl.id}`,
+                            name: essenceName,
+                            attribute: attr.id,
+                            secondary: sec.id,
+                            skill: skl.id
                         });
                     });
                 });
             });
             
-            return affixes;
+            return essences;
         };
         
         // 全局变量
-        let affixes = generateAffixes();
-        let affixData = {}; // 格式: { affixId: [value1, value2, ...] }
-        let currentEditingAffix = null;
+        let essences = generateEssences();
+        let essenceData = {}; // 格式: { essenceId: [value1, value2, ...] }
+        let currentEditingEssence = null;
         let currentEditingIndex = -1;
         
-        // 从localStorage加载数据
-        const loadFromLocalStorage = () => {
-            const saved = localStorage.getItem('affixData');
-            if (saved) {
-                affixData = JSON.parse(saved);
-                // 确保数据结构正确（转换旧格式）
-                Object.keys(affixData).forEach(affixId => {
-                    if (typeof affixData[affixId] === 'string') {
-                        affixData[affixId] = [affixData[affixId]];
-                    }
-                });
+        // 最近获得的基质追踪
+        const MAX_RECENT_ESSENCES = 6;
+        let recentEssences = [];
+        
+        // 迁移旧版essenceId到新版essenceId
+        const migrateEssenceId = (oldId) => {
+            const parts = oldId.split('-');
+            if (parts.length !== 3) return oldId;
+            
+            let [attrId, secId, sklId] = parts;
+            
+            // 迁移基础属性ID
+            if (idMigration.attribute[attrId]) {
+                attrId = idMigration.attribute[attrId];
             }
+            
+            // 迁移附加属性ID
+            if (idMigration.secondary[secId]) {
+                secId = idMigration.secondary[secId];
+            }
+            
+            // 迁移技能属性ID
+            if (idMigration.skill[sklId]) {
+                sklId = idMigration.skill[sklId];
+            }
+            
+            return `${attrId}-${secId}-${sklId}`;
+        };
+        
+        // 从localStorage加载数据（包含向后兼容）
+        const loadFromLocalStorage = () => {
+            let savedEssenceData = localStorage.getItem('essenceData');
+            if (savedEssenceData) {
+                essenceData = JSON.parse(savedEssenceData);
+            } else {
+                const savedAffixData = localStorage.getItem('affixData');
+                if (savedAffixData) {
+                    essenceData = JSON.parse(savedAffixData);
+                }
+            }
+            
+            // 迁移旧版essenceId到新版
+            const newEssenceData = {};
+            Object.keys(essenceData).forEach(essenceId => {
+                let values = essenceData[essenceId];
+                if (typeof values === 'string') {
+                    values = [values];
+                }
+                
+                const newId = migrateEssenceId(essenceId);
+                newEssenceData[newId] = values;
+            });
+            essenceData = newEssenceData;
+            
+            let savedRecentEssences = localStorage.getItem('recentEssences');
+            if (savedRecentEssences) {
+                recentEssences = JSON.parse(savedRecentEssences);
+            } else {
+                const savedRecentAffixes = localStorage.getItem('recentAffixes');
+                if (savedRecentAffixes) {
+                    recentEssences = JSON.parse(savedRecentAffixes);
+                }
+            }
+            
+            // 迁移recentEssences中的ID
+            recentEssences = recentEssences.map(item => {
+                return { ...item, id: migrateEssenceId(item.id) };
+            }).filter(item => 
+                essenceData[item.id] && essenceData[item.id].length > 0
+            );
         };
         
         // 保存到localStorage
         const saveToLocalStorage = () => {
-            localStorage.setItem('affixData', JSON.stringify(affixData));
+            localStorage.setItem('essenceData', JSON.stringify(essenceData));
+            localStorage.setItem('recentEssences', JSON.stringify(recentEssences));
+        };
+        
+        // 更新最近基质显示
+        const updateRecentEssencesDisplay = () => {
+            const container = document.getElementById('recentEssencesContainer');
+            const list = document.getElementById('recentEssencesList');
+            
+            if (recentEssences.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            list.innerHTML = '';
+            
+            recentEssences.forEach(essence => {
+                const item = document.createElement('div');
+                item.className = 'recent-essence-item';
+                item.style.cursor = 'pointer';
+                
+                // 组合名
+                const essenceNameEl = document.createElement('div');
+                essenceNameEl.className = 'recent-essence-name';
+                essenceNameEl.textContent = essence.name;
+                item.appendChild(essenceNameEl);
+                
+                // 等级数据（垂直排列在右侧）
+                if (essence.values && essence.values.length > 0) {
+                    const essenceValues = document.createElement('div');
+                    essenceValues.className = 'recent-essence-values';
+                    essence.values.forEach(value => {
+                        const valueEl = document.createElement('div');
+                        valueEl.className = 'recent-essence-value';
+                        valueEl.textContent = value;
+                        essenceValues.appendChild(valueEl);
+                    });
+                    item.appendChild(essenceValues);
+                }
+                
+                // 点击事件
+                item.addEventListener('click', () => {
+                    openInputModal(essence.id, essence.name);
+                });
+                
+                list.appendChild(item);
+            });
+        };
+        
+        // 添加或更新基质到最近列表
+        const addToRecentEssences = (essenceId, baseName) => {
+            const hasData = essenceData[essenceId] && essenceData[essenceId].length > 0;
+            
+            if (hasData) {
+                const existingIndex = recentEssences.findIndex(item => item.id === essenceId);
+                
+                if (existingIndex >= 0) {
+                    const existingItem = recentEssences.splice(existingIndex, 1)[0];
+                    existingItem.values = [...(essenceData[essenceId] || [])];
+                    recentEssences.unshift(existingItem);
+                } else {
+                    recentEssences.unshift({
+                        id: essenceId,
+                        name: baseName,
+                        values: [...(essenceData[essenceId] || [])]
+                    });
+                }
+                
+                if (recentEssences.length > MAX_RECENT_ESSENCES) {
+                    recentEssences = recentEssences.slice(0, MAX_RECENT_ESSENCES);
+                }
+            } else {
+                recentEssences = recentEssences.filter(item => item.id !== essenceId);
+            }
+            
+            updateRecentEssencesDisplay();
+        };
+        
+        // 根据百分比获取进度条颜色
+        const getProgressColor = (percentage) => {
+            if (percentage < 20) {
+                return '#ef4444'; // 红色
+            } else if (percentage < 40) {
+                return '#f59e0b'; // 橙色
+            } else if (percentage < 60) {
+                return '#eab308'; // 黄色
+            } else if (percentage < 80) {
+                return '#10b981'; // 绿色
+            } else {
+                return '#5B9BD5'; // 青色
+            }
         };
         
         // 更新进度条
         const updateProgress = () => {
-            // 计算收集的词条数量（每个词条算一个，不管有多少个等级）
-            const collected = Object.keys(affixData).length;
-            const total = affixes.length;
+            const collected = Object.keys(essenceData).length;
+            const total = essences.length;
             const percentage = total > 0 ? (collected / total) * 100 : 0;
             
             document.getElementById('collectedCount').textContent = collected;
             document.getElementById('totalCount').textContent = total;
-            document.getElementById('progressFill').style.width = `${percentage}%`;
+            
+            // 更新百分比显示
+            const progressPercentage = document.getElementById('progressPercentage');
+            progressPercentage.textContent = `${percentage.toFixed(1)}%`;
+            
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = `${percentage}%`;
+            
+            if (percentage >= 100) {
+                progressFill.classList.add('progress-fill-rainbow');
+                progressFill.style.backgroundColor = '';
+                progressPercentage.className = 'progress-percentage congratulation-text-inner';
+            } else {
+                progressFill.classList.remove('progress-fill-rainbow');
+                const progressColor = getProgressColor(percentage);
+                progressFill.style.backgroundColor = progressColor;
+                progressPercentage.className = 'progress-percentage';
+                progressPercentage.style.color = progressColor;
+            }
         };
         
         // 渲染分类卡片
@@ -1418,19 +2169,19 @@
             const mainContent = document.getElementById('mainContent');
             mainContent.innerHTML = '';
             
-            data.categories.forEach(category => {
-                const categoryCard = document.createElement('div');
-                categoryCard.className = 'category-card';
-                categoryCard.id = `category-${category.id}`;
+            data.attribute.forEach(attr => {
+                const attributeCard = document.createElement('div');
+                attributeCard.className = 'attribute-card';
+                attributeCard.id = `attribute-${attr.id}`;
                 
-                const categoryTitle = document.createElement('h2');
-                categoryTitle.className = 'category-title';
-                categoryTitle.textContent = category.name;
-                categoryCard.appendChild(categoryTitle);
+                const attributeTitle = document.createElement('h2');
+                attributeTitle.className = 'attribute-title';
+                attributeTitle.textContent = attr.name;
+                attributeCard.appendChild(attributeTitle);
                 
                 // 创建表格
-                const affixTable = document.createElement('table');
-                affixTable.className = 'affix-table';
+                const essenceTable = document.createElement('table');
+                essenceTable.className = 'essence-table';
                 
                 // 创建表头
                 const thead = document.createElement('thead');
@@ -1441,20 +2192,20 @@
                 headerRow.appendChild(emptyTh);
                 
                 // 添加属性列表头
-                data.attributes.forEach(attribute => {
+                data.secondary.forEach(sec => {
                     const th = document.createElement('th');
-                    th.textContent = attribute.name;
+                    th.textContent = sec.name;
                     headerRow.appendChild(th);
                 });
                 
                 thead.appendChild(headerRow);
-                affixTable.appendChild(thead);
+                essenceTable.appendChild(thead);
                 
                 // 创建表格主体
                 const tbody = document.createElement('tbody');
                 
                 // 遍历词条行
-                data.suffixes.forEach(suffix => {
+                data.skill.forEach(skl => {
                     const row = document.createElement('tr');
                     
                     // 添加行头
@@ -1462,105 +2213,90 @@
                     rowHeader.className = 'row-header';
                     rowHeader.style.backgroundColor = '#252525';
                     rowHeader.style.fontWeight = '600';
-                    rowHeader.textContent = suffix.name;
+                    rowHeader.textContent = skl.name;
                     row.appendChild(rowHeader);
                     
                     // 遍历属性列
-                    data.attributes.forEach(attribute => {
+                    data.secondary.forEach(sec => {
                         const cell = document.createElement('td');
                         
                         // 生成词条ID
-                        const affixId = `${category.id}-${attribute.id}-${suffix.id}`;
-                        const affixBaseName = category.prefix + attribute.suffix + suffix.suffix;
+                        const essenceId = `${attr.id}-${sec.id}-${skl.id}`;
+                        const essenceBaseName = attr.prefix + sec.suffix + skl.suffix;
                         
                         // 创建词条卡片
-                        const affixCard = document.createElement('div');
-                        affixCard.className = 'affix-card';
-                        affixCard.id = `affix-${affixId}`;
+                        const essenceCard = document.createElement('div');
+                        essenceCard.className = 'essence-card';
+                        essenceCard.id = `essence-${essenceId}`;
                         
                         // 检查是否有数据
-                        if (affixData[affixId] && affixData[affixId].length > 0) {
-                            affixCard.classList.add('selected');
+                        if (essenceData[essenceId] && essenceData[essenceId].length > 0) {
+                            essenceCard.classList.add('selected');
                         }
                         
                         // 生成词条名称
-                        const affixContent = document.createElement('div');
-                        affixContent.className = 'affix-content';
+                        const essenceContent = document.createElement('div');
+                        essenceContent.className = 'essence-content';
                         
                         // 组合名
-                        const affixName = document.createElement('div');
-                        affixName.className = 'affix-name';
-                        affixName.id = `name-${affixId}`;
-                        affixName.textContent = affixBaseName;
-                        affixContent.appendChild(affixName);
+                        const essenceNameEl = document.createElement('div');
+                        essenceNameEl.className = 'essence-name';
+                        essenceNameEl.id = `name-${essenceId}`;
+                        essenceNameEl.textContent = essenceBaseName;
+                        essenceContent.appendChild(essenceNameEl);
                         
                         // 等级数据
-                        if (affixData[affixId] && affixData[affixId].length > 0) {
-                            const affixLevels = document.createElement('div');
-                            affixLevels.className = 'affix-levels';
-                            affixData[affixId].forEach(level => {
+                        if (essenceData[essenceId] && essenceData[essenceId].length > 0) {
+                            const essenceLevels = document.createElement('div');
+                            essenceLevels.className = 'essence-levels';
+                            essenceData[essenceId].forEach(level => {
                                 const levelEl = document.createElement('div');
-                                levelEl.className = 'affix-level';
+                                levelEl.className = 'essence-level';
                                 levelEl.textContent = level;
-                                affixLevels.appendChild(levelEl);
+                                essenceLevels.appendChild(levelEl);
                             });
-                            affixContent.appendChild(affixLevels);
+                            essenceContent.appendChild(essenceLevels);
                         }
                         
-                        affixCard.appendChild(affixContent);
+                        essenceCard.appendChild(essenceContent);
                         
                         // 点击事件
-                        affixCard.addEventListener('click', () => {
-                            openInputModal(affixId, affixBaseName);
+                        essenceCard.addEventListener('click', () => {
+                            openInputModal(essenceId, essenceBaseName);
                         });
                         
-                        cell.appendChild(affixCard);
+                        cell.appendChild(essenceCard);
                         row.appendChild(cell);
                     });
                     
                     tbody.appendChild(row);
                 });
                 
-                affixTable.appendChild(tbody);
-                categoryCard.appendChild(affixTable);
-                mainContent.appendChild(categoryCard);
+                essenceTable.appendChild(tbody);
+                attributeCard.appendChild(essenceTable);
+                mainContent.appendChild(attributeCard);
             });
         };
         
-        // 全选/取消全选
+        // 全选
         const toggleSelectAll = () => {
-            const selectAllBtn = document.getElementById('selectAllBtn');
-            const isAllSelected = Object.keys(affixData).length === affixes.length;
-            
-            if (isAllSelected) {
-                // 取消全选
-                if (confirm('确定要取消全选吗？这将清除所有已收集的词条数据。')) {
-                    affixData = {};
-                    selectAllBtn.textContent = '全选';
-                    saveToLocalStorage();
-                    renderCategories();
-                    updateProgress();
-                }
-            } else {
-                // 全选 - 设置默认数值111
-                if (confirm('确定要全选所有词条吗？这将为所有词条设置默认数值111。')) {
-                    affixData = {};
-                    affixes.forEach(affix => {
-                        affixData[affix.id] = ['111'];
-                    });
-                    selectAllBtn.textContent = '取消全选';
-                    saveToLocalStorage();
-                    renderCategories();
-                    updateProgress();
-                }
+            // 全选 - 设置默认数值111
+            if (confirm('确定要全选所有基质吗？这将为所有基质设置默认等级111。\n\n注意：此操作将覆盖现有数据，建议先使用\"导出\"功能备份！')) {
+                essenceData = {};
+                essences.forEach(essence => {
+                    essenceData[essence.id] = ['111'];
+                });
+                saveToLocalStorage();
+                renderCategories();
+                updateProgress();
             }
         };
         
-        // 重置
+        // 清空
         const resetProgress = () => {
-            if (confirm('确定要重置所有数据吗？这将清除所有已收集的词条数据，且无法恢复。')) {
-                affixData = {};
-                localStorage.removeItem('affixData');
+            if (confirm('确定要清空所有基质吗？这将清除所有已收集的基质，且无法恢复。\n\n注意：此操作将清空现有数据，建议先使用\"导出\"功能备份！')) {
+                essenceData = {};
+                localStorage.removeItem('essenceData');
                 renderCategories();
                 updateProgress();
                 document.getElementById('selectAllBtn').textContent = '全选';
@@ -1569,6 +2305,49 @@
                 document.getElementById('logFile').value = '';
                 document.getElementById('importFile').value = '';
             }
+        };
+
+        // 随机生成数据
+        const randomizeData = () => {
+            const input = prompt('请输入要随机生成的基质数量（0~840）：');
+            if (input === null) return;
+            
+            const count = parseInt(input);
+            if (isNaN(count) || count < 0 || count > 840) {
+                alert('请输入0~840之间的整数！');
+                return;
+            }
+            
+            if (!confirm(`确定要清空当前数据并随机生成${count}个基质吗？\n\n注意：此操作将清空现有数据，建议先使用\"导出\"功能备份！`)) {
+                return;
+            }
+            
+            // 清空现有数据
+            essenceData = {};
+            
+            // 生成所有可能的基质ID
+            const allIds = generateAllEssenceIds();
+            
+            // 随机打乱数组
+            for (let i = allIds.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allIds[i], allIds[j]] = [allIds[j], allIds[i]];
+            }
+            
+            // 选择前count个ID，设置为111
+            for (let i = 0; i < count && i < allIds.length; i++) {
+                essenceData[allIds[i]] = ['111'];
+            }
+            
+            // 保存并更新
+            localStorage.setItem('essenceData', JSON.stringify(essenceData));
+            renderCategories();
+            updateProgress();
+            document.getElementById('selectAllBtn').textContent = '全选';
+            
+            // 重置文件输入框
+            document.getElementById('logFile').value = '';
+            document.getElementById('importFile').value = '';
         };
         
         // 从localStorage加载主题设置
@@ -1631,21 +2410,21 @@
                 };
                 let checkItemCount = 0; // 统计CheckItem次数
                 
-                console.log('开始处理JSON格式日志，共', jsonEntries.length, '条条目');
+
                 
                 // 遍历所有条目
                 jsonEntries.forEach((entry, index) => {
-                    console.log(`处理条目 ${index}:`, JSON.stringify(entry));
+
                     
                     if (entry.component !== 'EssenceFilter') {
-                        console.log(`跳过非EssenceFilter条目`);
+
                         return;
                     }
                     
                     // 检查是否是CheckItem开始
                     if (entry.action === 'CheckItem' && entry.message === 'start') {
                         checkItemCount++;
-                        console.log(`发现第${checkItemCount}个CheckItem开始`);
+
                         
                         // 每3次CheckItem才算一组完整的数据
                         if (checkItemCount === 1) {
@@ -1655,69 +2434,69 @@
                                 slot2: null,
                                 slot3: null
                             };
-                            console.log('创建新item用于slot1:', currentItem);
+
                         } else if (checkItemCount === 2) {
                             // 第二个slot
-                            console.log('当前item用于slot2:', currentItem);
+
                         } else if (checkItemCount === 3) {
                             // 第三个slot，准备处理
-                            console.log('当前item用于slot3:', currentItem);
+
                             // 注意：这里不立即推入数组，要等slot3的skill和level处理完成后再推入
                         }
                     }
                     
                     // 处理slot1的skill信息 (第1次CheckItem期间)
                     if (checkItemCount === 1 && entry.slot === 1 && entry.skill) {
-                        console.log('处理slot1的skill:', entry.skill);
+
                         currentItem.slot1 = currentItem.slot1 || {};
                         currentItem.slot1.skill = entry.skill;
-                        console.log('更新item:', currentItem);
+
                     }
                     
                     // 处理slot1的level信息 (第1次CheckItem期间)
                     if (checkItemCount === 1 && entry.slot === 1 && entry.level !== undefined && typeof entry.level === 'number') {
-                        console.log('处理slot1的level:', entry.level);
+
                         currentItem.slot1 = currentItem.slot1 || {};
                         currentItem.slot1.level = entry.level.toString();
-                        console.log('更新item:', currentItem);
+
                     }
                     
                     // 处理slot2的skill信息 (第2次CheckItem期间)
                     if (checkItemCount === 2 && entry.slot === 2 && entry.skill) {
-                        console.log('处理slot2的skill:', entry.skill);
+
                         currentItem.slot2 = currentItem.slot2 || {};
                         currentItem.slot2.skill = entry.skill;
-                        console.log('更新item:', currentItem);
+
                     }
                     
                     // 处理slot2的level信息 (第2次CheckItem期间)
                     if (checkItemCount === 2 && entry.slot === 2 && entry.level !== undefined && typeof entry.level === 'number') {
-                        console.log('处理slot2的level:', entry.level);
+
                         currentItem.slot2 = currentItem.slot2 || {};
                         currentItem.slot2.level = entry.level.toString();
-                        console.log('更新item:', currentItem);
+
                     }
                     
                     // 处理slot3的skill信息 (第3次CheckItem期间)
                     if (checkItemCount === 3 && entry.slot === 3 && entry.skill) {
-                        console.log('处理slot3的skill:', entry.skill);
+
                         currentItem.slot3 = currentItem.slot3 || {};
                         currentItem.slot3.skill = entry.skill;
-                        console.log('更新item:', currentItem);
+
                     }
                     
                     // 处理slot3的level信息 (第3次CheckItem期间)
                     if (checkItemCount === 3 && entry.slot === 3 && entry.level !== undefined && typeof entry.level === 'number') {
-                        console.log('处理slot3的level:', entry.level);
+
                         currentItem.slot3 = currentItem.slot3 || {};
                         currentItem.slot3.level = entry.level.toString();
-                        console.log('更新item:', currentItem);
+
                         
                         // 处理完slot3的level后，检查是否完整
                         if (currentItem.slot1 && currentItem.slot1.skill && currentItem.slot1.level &&
                             currentItem.slot2 && currentItem.slot2.skill && currentItem.slot2.level &&
                             currentItem.slot3 && currentItem.slot3.skill && currentItem.slot3.level) {
-                            console.log('完成一个完整的item，推入数组:', currentItem);
+
                             itemGroups.push(currentItem);
                             currentItem = {
                                 slot1: null,
@@ -1731,135 +2510,102 @@
                 
                 // 添加最后一个不完整的item（如果有）
                 if (currentItem && (currentItem.slot1 || currentItem.slot2 || currentItem.slot3)) {
-                    console.log('添加最后一个item:', currentItem);
+
                     itemGroups.push(currentItem);
                 }
                 
-                console.log('itemGroups:', JSON.stringify(itemGroups, null, 2));
-                console.log('共发现', itemGroups.length, '个item');
+
+
                 
                 // 处理每个item
                 itemGroups.forEach((item, index) => {
-                    console.log(`处理item ${index}:`, JSON.stringify(item));
+
                     
                     // 检查是否有完整的3个slot
                     if (item.slot1 && item.slot1.skill && item.slot1.level &&
                         item.slot2 && item.slot2.skill && item.slot2.level &&
                         item.slot3 && item.slot3.skill && item.slot3.level) {
                         
-                        console.log('item有完整的3个slot');
+
                         
-                        // 分离主属性、附加属性和技能属性
-                        let categoryId = '';
-                        let categoryPrefix = '';
+                        // 分离基础属性、附加属性和技能属性
                         let attributeId = '';
-                        let attributeSuffix = '';
+                        let attributePrefix = '';
+                        let secondaryId = '';
+                        let secondarySuffix = '';
                         let skillId = '';
                         let skillSuffix = '';
                         const levels = [];
                         
-                        // 处理slot1
-                        const slot1Name = item.slot1.skill;
-                        const slot1Level = item.slot1.level;
-                        console.log(`slot1: ${slot1Name} - ${slot1Level}`);
-                        if (attributeMap[slot1Name]) {
-                            const info = attributeMap[slot1Name];
-                            if (info.type === 'category') {
-                                categoryId = info.id;
-                                categoryPrefix = info.prefix;
-                            } else if (info.type === 'attribute') {
-                                attributeId = info.id;
-                                attributeSuffix = info.suffix;
-                            } else if (info.type === 'skill') {
-                                skillId = info.id;
-                                skillSuffix = info.suffix;
+                        const processSlot = (slot) => {
+                            const slotName = slot.skill;
+                            const slotLevel = slot.level;
+                            
+                            if (attributeMap[slotName]) {
+                                const info = attributeMap[slotName];
+                                if (info.type === 'attribute') {
+                                    attributeId = info.id;
+                                    attributePrefix = info.prefix;
+                                } else if (info.type === 'secondary') {
+                                    secondaryId = info.id;
+                                    secondarySuffix = info.suffix;
+                                } else if (info.type === 'skill') {
+                                    skillId = info.id;
+                                    skillSuffix = info.suffix;
+                                }
+                                levels.push(slotLevel);
                             }
-                            levels.push(slot1Level);
-                        }
+                        };
                         
-                        // 处理slot2
-                        const slot2Name = item.slot2.skill;
-                        const slot2Level = item.slot2.level;
-                        console.log(`slot2: ${slot2Name} - ${slot2Level}`);
-                        if (attributeMap[slot2Name]) {
-                            const info = attributeMap[slot2Name];
-                            if (info.type === 'category') {
-                                categoryId = info.id;
-                                categoryPrefix = info.prefix;
-                            } else if (info.type === 'attribute') {
-                                attributeId = info.id;
-                                attributeSuffix = info.suffix;
-                            } else if (info.type === 'skill') {
-                                skillId = info.id;
-                                skillSuffix = info.suffix;
-                            }
-                            levels.push(slot2Level);
-                        }
+                        processSlot(item.slot1);
+                        processSlot(item.slot2);
+                        processSlot(item.slot3);
                         
-                        // 处理slot3
-                        const slot3Name = item.slot3.skill;
-                        const slot3Level = item.slot3.level;
-                        console.log(`slot3: ${slot3Name} - ${slot3Level}`);
-                        if (attributeMap[slot3Name]) {
-                            const info = attributeMap[slot3Name];
-                            if (info.type === 'category') {
-                                categoryId = info.id;
-                                categoryPrefix = info.prefix;
-                            } else if (info.type === 'attribute') {
-                                attributeId = info.id;
-                                attributeSuffix = info.suffix;
-                            } else if (info.type === 'skill') {
-                                skillId = info.id;
-                                skillSuffix = info.suffix;
-                            }
-                            levels.push(slot3Level);
-                        }
-                        
-                        console.log('levels:', levels);
-                        console.log('categoryId:', categoryId, 'attributeId:', attributeId, 'skillId:', skillId);
+
+
                         
                         // 生成词条ID和等级
-                        if (categoryId && attributeId && skillId && levels.length === 3) {
-                            const affixId = `${categoryId}-${attributeId}-${skillId}`;
-                            const affixBaseName = categoryPrefix + attributeSuffix + skillSuffix;
+                        if (attributeId && secondaryId && skillId && levels.length === 3) {
+                            const essenceId = `${attributeId}-${secondaryId}-${skillId}`;
+                            const essenceBaseName = attributePrefix + secondarySuffix + skillSuffix;
                             const levelValue = levels.join('');
                             
-                            console.log(`生成组合 ${affixBaseName} 等级 ${levelValue}`);
+    
                             
-                            // 确保affixData[affixId]是数组
-                            if (!affixData[affixId]) {
-                                affixData[affixId] = [];
+                            // 确保essenceData[essenceId]是数组
+                            if (!essenceData[essenceId]) {
+                                essenceData[essenceId] = [];
                             }
                             
                             // 检查是否已存在相同等级
-                            if (!affixData[affixId].includes(levelValue)) {
+                            if (!essenceData[essenceId].includes(levelValue)) {
                                 // 添加新值
-                                affixData[affixId].push(levelValue);
+                                essenceData[essenceId].push(levelValue);
                                 
                                 // 按照分数排序：前两位直接对应积分，第三位乘2
-                                affixData[affixId].sort((a, b) => {
+                                essenceData[essenceId].sort((a, b) => {
                                     const scoreA = parseInt(a[0]) + parseInt(a[1]) + parseInt(a[2]) * 2;
                                     const scoreB = parseInt(b[0]) + parseInt(b[1]) + parseInt(b[2]) * 2;
                                     return scoreB - scoreA; // 降序排列
                                 });
                                 
                                 // 如果超过5条数据，只保留前5条
-                                if (affixData[affixId].length > 5) {
-                                    affixData[affixId] = affixData[affixId].slice(0, 5);
-                                    console.log(`组合 ${affixBaseName} 已超过5条数据，只保留积分最高的5条`);
+                                if (essenceData[essenceId].length > 5) {
+                                    essenceData[essenceId] = essenceData[essenceId].slice(0, 5);
+
                                 }
                                 
-                                updateAffixCardDisplay(affixId, affixBaseName);
-                                console.log(`已添加组合 ${affixBaseName} 等级 ${levelValue}`);
+                                updateEssenceCardDisplay(essenceId, essenceBaseName);
+    
                                 processedCount++;
                             } else {
-                                console.log(`组合 ${affixBaseName} 等级 ${levelValue} 已存在`);
+    
                             }
                         } else {
-                            console.log('无法生成词条，缺少必要信息');
+    
                         }
                     } else {
-                        console.log('无法找到完整的3个slot数据');
+
                     }
                 });
             } else {
@@ -1876,7 +2622,7 @@
                     // 提取稀有度信息
                     const rarityPart = line.match(/稀有度: ([^,]+)/);
                     if (!rarityPart || rarityPart[1].trim() !== '无瑕') {
-                        console.log('跳过非无瑕稀有度的词条');
+
                         return;
                     }
                     
@@ -1885,11 +2631,11 @@
                     if (attributePart) {
                         const attributes = attributePart[1].split('、');
                         
-                        // 分离主属性、附加属性和技能属性
-                        let categoryId = '';
-                        let categoryPrefix = '';
+                        // 分离基础属性、附加属性和技能属性
                         let attributeId = '';
-                        let attributeSuffix = '';
+                        let attributePrefix = '';
+                        let secondaryId = '';
+                        let secondarySuffix = '';
                         let skillId = '';
                         let skillSuffix = '';
                         const levels = [];
@@ -1903,12 +2649,12 @@
                                 
                                 if (attributeMap[name]) {
                                     const info = attributeMap[name];
-                                    if (info.type === 'category') {
-                                        categoryId = info.id;
-                                        categoryPrefix = info.prefix;
-                                    } else if (info.type === 'attribute') {
+                                    if (info.type === 'attribute') {
                                         attributeId = info.id;
-                                        attributeSuffix = info.suffix;
+                                        attributePrefix = info.prefix;
+                                    } else if (info.type === 'secondary') {
+                                        secondaryId = info.id;
+                                        secondarySuffix = info.suffix;
                                     } else if (info.type === 'skill') {
                                         skillId = info.id;
                                         skillSuffix = info.suffix;
@@ -1919,39 +2665,39 @@
                         });
                         
                         // 生成词条ID和等级
-                        if (categoryId && attributeId && skillId && levels.length === 3) {
-                            const affixId = `${categoryId}-${attributeId}-${skillId}`;
-                            const affixBaseName = categoryPrefix + attributeSuffix + skillSuffix;
+                        if (attributeId && secondaryId && skillId && levels.length === 3) {
+                            const essenceId = `${attributeId}-${secondaryId}-${skillId}`;
+                            const essenceBaseName = attributePrefix + secondarySuffix + skillSuffix;
                             const levelValue = levels.join('');
                             
-                            // 确保affixData[affixId]是数组
-                            if (!affixData[affixId]) {
-                                affixData[affixId] = [];
+                            // 确保essenceData[essenceId]是数组
+                            if (!essenceData[essenceId]) {
+                                essenceData[essenceId] = [];
                             }
                             
                             // 检查是否已存在相同等级
-                            if (!affixData[affixId].includes(levelValue)) {
+                            if (!essenceData[essenceId].includes(levelValue)) {
                                 // 添加新值
-                                affixData[affixId].push(levelValue);
+                                essenceData[essenceId].push(levelValue);
                                 
                                 // 按照分数排序：前两位直接对应积分，第三位乘2
-                                affixData[affixId].sort((a, b) => {
+                                essenceData[essenceId].sort((a, b) => {
                                     const scoreA = parseInt(a[0]) + parseInt(a[1]) + parseInt(a[2]) * 2;
                                     const scoreB = parseInt(b[0]) + parseInt(b[1]) + parseInt(b[2]) * 2;
                                     return scoreB - scoreA; // 降序排列
                                 });
                                 
                                 // 如果超过5条数据，只保留前5条
-                                if (affixData[affixId].length > 5) {
-                                    affixData[affixId] = affixData[affixId].slice(0, 5);
-                                    console.log(`组合 ${affixBaseName} 已超过5条数据，只保留积分最高的5条`);
+                                if (essenceData[essenceId].length > 5) {
+                                    essenceData[essenceId] = essenceData[essenceId].slice(0, 5);
+
                                 }
                                 
-                                updateAffixCardDisplay(affixId, affixBaseName);
-                                console.log(`已添加组合 ${affixBaseName} 等级 ${levelValue}`);
+                                updateEssenceCardDisplay(essenceId, essenceBaseName);
+    
                                 processedCount++;
                             } else {
-                                console.log(`组合 ${affixBaseName} 等级 ${levelValue} 已存在`);
+    
                             }
                         }
                     }
@@ -1961,29 +2707,37 @@
             // 保存数据并更新进度
             saveToLocalStorage();
             updateProgress();
+            
+            // 关闭筛选功能
+            const filterBtn = document.getElementById('filter111Btn');
+            filterBtn.classList.remove('active');
+            document.querySelectorAll('.essence-card').forEach(card => {
+                card.classList.remove('highlight-111');
+            });
+            
             alert(`日志解析完成，已处理 ${processedCount} 条属性信息`);
         };
         
         // 打开输入框弹窗
-        const openInputModal = (affixId, affixBaseName, index = -1) => {
-            currentEditingAffix = { id: affixId, baseName: affixBaseName };
+        const openInputModal = (essenceId, essenceBaseName, index = -1) => {
+            currentEditingEssence = { id: essenceId, baseName: essenceBaseName };
             currentEditingIndex = index;
             const modal = document.getElementById('inputModal');
-            const affixNameEl = document.getElementById('modalAffixName');
+            const essenceNameEl = document.getElementById('modalEssenceName');
             const input1 = document.getElementById('input1');
             const input2 = document.getElementById('input2');
             const input3 = document.getElementById('input3');
             const existingValuesEl = document.getElementById('existingValues');
             const existingListEl = document.getElementById('existingList');
             
-            affixNameEl.textContent = affixBaseName;
+            essenceNameEl.textContent = essenceBaseName;
             
-            // 显示已有数值列表
-            if (affixData[affixId] && affixData[affixId].length > 0) {
+            // 显示已有等级列表
+            if (essenceData[essenceId] && essenceData[essenceId].length > 0) {
                 existingValuesEl.style.display = 'block';
                 existingListEl.innerHTML = '';
                 
-                affixData[affixId].forEach((value, idx) => {
+                essenceData[essenceId].forEach((value, idx) => {
                     const itemEl = document.createElement('div');
                     itemEl.className = 'existing-item';
                     if (idx === index) {
@@ -1998,7 +2752,7 @@
                     itemEl.addEventListener('click', (e) => {
                         if (!e.target.classList.contains('remove-btn')) {
                             currentEditingIndex = idx;
-                            const value = affixData[affixId][idx];
+                            const value = essenceData[essenceId][idx];
                             input1.value = value[0];
                             input2.value = value[1];
                             input3.value = value[2];
@@ -2015,12 +2769,14 @@
                     itemEl.querySelector('.remove-btn').addEventListener('click', (e) => {
                         e.stopPropagation();
                         const removeIdx = parseInt(e.target.dataset.index);
-                        if (confirm(`确定要删除数值 ${affixData[affixId][removeIdx]} 吗？`)) {
-                            affixData[affixId].splice(removeIdx, 1);
-                            if (affixData[affixId].length === 0) {
-                                delete affixData[affixId];
+                        if (confirm(`确定要删除数值 ${essenceData[essenceId][removeIdx]} 吗？`)) {
+                            essenceData[essenceId].splice(removeIdx, 1);
+                            if (essenceData[essenceId].length === 0) {
+                                delete essenceData[essenceId];
                             }
-                            updateAffixCardDisplay(affixId, affixBaseName);
+                            currentEditingIndex = -1;
+                            updateEssenceCardDisplay(essenceId, essenceBaseName);
+                            addToRecentEssences(essenceId, essenceBaseName);
                             saveToLocalStorage();
                             updateProgress();
                             closeInputModal();
@@ -2034,8 +2790,8 @@
             }
             
             // 如果有数据则填充，否则使用默认值
-            if (affixData[affixId] && index >= 0 && index < affixData[affixId].length) {
-                const value = affixData[affixId][index];
+            if (essenceData[essenceId] && index >= 0 && index < essenceData[essenceId].length) {
+                const value = essenceData[essenceId][index];
                 input1.value = value[0];
                 input2.value = value[1];
                 input3.value = value[2];
@@ -2045,6 +2801,38 @@
                 input3.value = 1;
             }
             
+            // 定义事件处理函数
+            const handleCopyClick = async () => {
+                try {
+                    await navigator.clipboard.writeText(essenceBaseName);
+                    showToast(`已复制: ${essenceBaseName}`);
+                } catch (err) {
+                    console.error('复制失败:', err);
+                }
+            };
+            
+            const handleNavClick = () => {
+                closeInputModal();
+                document.getElementById('targetEssence').value = essenceBaseName;
+                const recommendations = calculateRecommendations(essenceBaseName, essenceData);
+                renderRecommendations(recommendations);
+                document.getElementById('targetEssence').focus();
+            };
+            
+            // 保存函数引用以便后续移除
+            essenceNameEl._copyHandler = handleCopyClick;
+            const navBtn = document.getElementById('navBtn');
+            
+            // 先移除旧的事件监听器
+            if (navBtn._navHandler) {
+                navBtn.removeEventListener('click', navBtn._navHandler);
+            }
+            navBtn._navHandler = handleNavClick;
+            
+            // 绑定事件
+            essenceNameEl.addEventListener('click', handleCopyClick);
+            navBtn.addEventListener('click', handleNavClick);
+            
             modal.classList.add('active');
             input1.focus();
             input1.select();
@@ -2053,8 +2841,54 @@
         // 关闭输入框弹窗
         const closeInputModal = () => {
             const modal = document.getElementById('inputModal');
+            const essenceNameEl = document.getElementById('modalEssenceName');
+            const navBtn = document.getElementById('navBtn');
+            
+            // 移除事件监听器
+            if (essenceNameEl._copyHandler) {
+                essenceNameEl.removeEventListener('click', essenceNameEl._copyHandler);
+                essenceNameEl._copyHandler = null;
+            }
+            if (navBtn._navHandler) {
+                navBtn.removeEventListener('click', navBtn._navHandler);
+                navBtn._navHandler = null;
+            }
+            
             modal.classList.remove('active');
-            currentEditingAffix = null;
+            currentEditingEssence = null;
+        };
+        
+        // Toast提示函数
+        const showToast = (message) => {
+            // 移除已存在的toast
+            const existingToast = document.getElementById('toast');
+            if (existingToast) {
+                existingToast.classList.add('fade-out');
+                setTimeout(() => existingToast.remove(), 300);
+            }
+            
+            // 创建toast元素
+            const toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            toast.textContent = message;
+            
+            // 添加点击关闭事件
+            toast.addEventListener('click', () => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            });
+            
+            // 添加到页面
+            document.body.appendChild(toast);
+            
+            // 1秒后自动消失（带淡出效果）
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('fade-out');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 1000);
         };
         
         // 确认输入
@@ -2067,6 +2901,12 @@
             const val2 = parseInt(input2.value);
             const val3 = parseInt(input3.value);
             
+            // 检查是否为有效数字
+            if (isNaN(val1) || isNaN(val2) || isNaN(val3)) {
+                alert('请输入有效的数字');
+                return;
+            }
+            
             // 验证范围
             if (val1 < 1 || val1 > 6 || val2 < 1 || val2 > 6 || val3 < 1 || val3 > 3) {
                 alert('输入范围错误：第一、二位1-6，第三位1-3');
@@ -2075,34 +2915,37 @@
             
             const value = `${val1}${val2}${val3}`;
             
-            // 确保affixData[affixId]是数组
-            if (!affixData[currentEditingAffix.id]) {
-                affixData[currentEditingAffix.id] = [];
+            // 确保essenceData[essenceId]是数组
+            if (!essenceData[currentEditingEssence.id]) {
+                essenceData[currentEditingEssence.id] = [];
             }
             
             if (currentEditingIndex >= 0) {
                 // 更新现有值
-                affixData[currentEditingAffix.id][currentEditingIndex] = value;
+                essenceData[currentEditingEssence.id][currentEditingIndex] = value;
             } else {
                 // 添加新值
-                affixData[currentEditingAffix.id].push(value);
+                essenceData[currentEditingEssence.id].push(value);
             }
             
             // 按照分数排序：前两位直接对应积分，第三位乘2
-            affixData[currentEditingAffix.id].sort((a, b) => {
+            essenceData[currentEditingEssence.id].sort((a, b) => {
                 const scoreA = parseInt(a[0]) + parseInt(a[1]) + parseInt(a[2]) * 2;
                 const scoreB = parseInt(b[0]) + parseInt(b[1]) + parseInt(b[2]) * 2;
                 return scoreB - scoreA; // 降序排列
             });
             
             // 如果超过5条数据，只保留前5条
-            if (affixData[currentEditingAffix.id].length > 5) {
-                affixData[currentEditingAffix.id] = affixData[currentEditingAffix.id].slice(0, 5);
-                console.log(`组合 ${currentEditingAffix.baseName} 已超过5条数据，只保留积分最高的5条`);
+            if (essenceData[currentEditingEssence.id].length > 5) {
+                essenceData[currentEditingEssence.id] = essenceData[currentEditingEssence.id].slice(0, 5);
+
             }
             
             // 更新卡片显示
-            updateAffixCardDisplay(currentEditingAffix.id, currentEditingAffix.baseName);
+            updateEssenceCardDisplay(currentEditingEssence.id, currentEditingEssence.baseName);
+            
+            // 添加到最近基质列表
+            addToRecentEssences(currentEditingEssence.id, currentEditingEssence.baseName);
             
             saveToLocalStorage();
             updateProgress();
@@ -2110,73 +2953,110 @@
         };
         
         // 更新卡片显示
-        const updateAffixCardDisplay = (affixId, baseName) => {
-            const cardEl = document.getElementById(`affix-${affixId}`);
+        // 更新筛选高亮（如果筛选激活）
+        const updateFilterHighlight = () => {
+            const btn = document.getElementById('filter111Btn');
+            document.querySelectorAll('.essence-card').forEach(card => {
+                card.classList.remove('highlight-111');
+            });
+            if (btn.classList.contains('active')) {
+                document.querySelectorAll('.essence-card').forEach(card => {
+                    const levelsEl = card.querySelector('.essence-levels');
+                    if (levelsEl) {
+                        const levels = Array.from(levelsEl.children).map(el => el.textContent);
+                        if (levels.length > 1 && levels.includes('111')) {
+                            card.classList.add('highlight-111');
+                        }
+                    }
+                });
+            }
+        };
+        
+        // 更新卡片显示
+        const updateEssenceCardDisplay = (essenceId, baseName) => {
+            const cardEl = document.getElementById(`essence-${essenceId}`);
             
             if (cardEl) {
                 // 清空卡片内容
                 cardEl.innerHTML = '';
                 
                 // 生成新的内容
-                const affixContent = document.createElement('div');
-                affixContent.className = 'affix-content';
+                const essenceContent = document.createElement('div');
+                essenceContent.className = 'essence-content';
                 
                 // 组合名
-                const affixName = document.createElement('div');
-                affixName.className = 'affix-name';
-                affixName.id = `name-${affixId}`;
-                affixName.textContent = baseName;
-                affixContent.appendChild(affixName);
+                const essenceNameEl = document.createElement('div');
+                essenceNameEl.className = 'essence-name';
+                essenceNameEl.id = `name-${essenceId}`;
+                essenceNameEl.textContent = baseName;
+                essenceContent.appendChild(essenceNameEl);
                 
                 // 等级数据
-                if (affixData[affixId] && affixData[affixId].length > 0) {
+                if (essenceData[essenceId] && essenceData[essenceId].length > 0) {
                     // 按照分数排序：前两位直接对应积分，第三位乘2
-                    const sortedLevels = [...affixData[affixId]].sort((a, b) => {
+                    const sortedLevels = [...essenceData[essenceId]].sort((a, b) => {
                         const scoreA = parseInt(a[0]) + parseInt(a[1]) + parseInt(a[2]) * 2;
                         const scoreB = parseInt(b[0]) + parseInt(b[1]) + parseInt(b[2]) * 2;
                         return scoreB - scoreA; // 降序排列
                     });
                     
-                    const affixLevels = document.createElement('div');
-                    affixLevels.className = 'affix-levels';
+                    const essenceLevels = document.createElement('div');
+                    essenceLevels.className = 'essence-levels';
                     sortedLevels.forEach(level => {
                         const levelEl = document.createElement('div');
-                        levelEl.className = 'affix-level';
+                        levelEl.className = 'essence-level';
                         levelEl.textContent = level;
-                        affixLevels.appendChild(levelEl);
+                        essenceLevels.appendChild(levelEl);
                     });
-                    affixContent.appendChild(affixLevels);
+                    essenceContent.appendChild(essenceLevels);
                     cardEl.classList.add('selected');
                 } else {
                     cardEl.classList.remove('selected');
                 }
                 
-                cardEl.appendChild(affixContent);
+                cardEl.appendChild(essenceContent);
                 
                 // 重新绑定点击事件
                 cardEl.addEventListener('click', () => {
-                    openInputModal(affixId, baseName);
+                    openInputModal(essenceId, baseName);
                 });
+                
+                // 更新筛选高亮
+                updateFilterHighlight();
             }
         };
         
         // 删除数据
         const deleteInput = () => {
-            if (currentEditingIndex >= 0 && affixData[currentEditingAffix.id]) {
+            const hasData = essenceData[currentEditingEssence.id] && essenceData[currentEditingEssence.id].length > 0;
+            const willDeleteAll = currentEditingIndex < 0 || (hasData && essenceData[currentEditingEssence.id].length === 1);
+            
+            if (willDeleteAll) {
+                // 删除整个单元格数据时需要二次确认
+                const confirmDelete = confirm(`确定要删除「${currentEditingEssence.baseName}」的所有数据吗？此操作不可撤销。`);
+                if (!confirmDelete) {
+                    return;
+                }
+            }
+            
+            if (currentEditingIndex >= 0 && essenceData[currentEditingEssence.id]) {
                 // 删除特定索引的值
-                affixData[currentEditingAffix.id].splice(currentEditingIndex, 1);
+                essenceData[currentEditingEssence.id].splice(currentEditingIndex, 1);
                 
                 // 如果数组为空，删除整个条目
-                if (affixData[currentEditingAffix.id].length === 0) {
-                    delete affixData[currentEditingAffix.id];
+                if (essenceData[currentEditingEssence.id].length === 0) {
+                    delete essenceData[currentEditingEssence.id];
                 }
             } else {
                 // 删除整个条目
-                delete affixData[currentEditingAffix.id];
+                delete essenceData[currentEditingEssence.id];
             }
             
             // 更新卡片显示
-            updateAffixCardDisplay(currentEditingAffix.id, currentEditingAffix.baseName);
+            updateEssenceCardDisplay(currentEditingEssence.id, currentEditingEssence.baseName);
+            
+            // 更新最近基质列表
+            addToRecentEssences(currentEditingEssence.id, currentEditingEssence.baseName);
             
             saveToLocalStorage();
             updateProgress();
@@ -2186,8 +3066,16 @@
         // 导出数据
         const exportData = () => {
             if (confirm('确定要导出数据吗？导出的文件将包含所有已收集的词条数据。')) {
+                // 按照表格顺序重新排列essenceData
+                const orderedEssenceData = {};
+                essences.forEach(essence => {
+                    if (essenceData[essence.id]) {
+                        orderedEssenceData[essence.id] = essenceData[essence.id];
+                    }
+                });
+                
                 const data = {
-                    affixData: affixData,
+                    essenceData: orderedEssenceData,
                     theme: localStorage.getItem('theme')
                 };
                 
@@ -2196,7 +3084,7 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `matrix-affix-data-${new Date().toISOString().slice(0, 10)}.json`;
+                a.download = `essences-data-${new Date().toISOString().slice(0, 10)}.json`;
                 a.click();
                 URL.revokeObjectURL(url);
             }
@@ -2208,20 +3096,53 @@
             loadTheme();
             renderCategories();
             updateProgress();
+            updateRecentEssencesDisplay();
             
             // 绑定按钮事件
             document.getElementById('selectAllBtn').addEventListener('click', toggleSelectAll);
             document.getElementById('resetBtn').addEventListener('click', resetProgress);
+            document.getElementById('randomBtn').addEventListener('click', randomizeData);
             document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // 筛选111按钮逻辑
+            document.getElementById('filter111Btn').addEventListener('click', () => {
+                const btn = document.getElementById('filter111Btn');
+                btn.classList.toggle('active');
+                updateFilterHighlight();
+            });
+            
+            // 绑定回到顶部按钮事件
+            document.querySelector('.back-to-top-icon').addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            });
+            
+            // 绑定清除最近获得的基质按钮事件
+            document.getElementById('clearRecentEssencesBtn').addEventListener('click', () => {
+                recentEssences = [];
+                localStorage.removeItem('recentEssences');
+                localStorage.removeItem('recentAffixes');
+                document.getElementById('recentEssencesContainer').style.display = 'none';
+            });
+            
+            // 绑定属性导航按钮事件
+            document.querySelectorAll('.attribute-nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const attributeId = btn.dataset.attribute;
+                    const element = document.getElementById(`attribute-${attributeId}`);
+                    if (element) {
+                        const headerHeight = document.querySelector('.header').offsetHeight;
+                        const elementOffsetTop = element.offsetTop;
+                        const targetScrollY = elementOffsetTop - headerHeight - 16;
+                        window.scrollTo({
+                            top: targetScrollY,
+                            behavior: 'auto'
+                        });
+                    }
+                });
+            });
             
             // 绑定弹窗按钮事件
             document.getElementById('confirmBtn').addEventListener('click', confirmInput);
-            document.getElementById('addBtn').addEventListener('click', () => {
-                // 确认当前输入
-                confirmInput();
-                // 重新打开弹窗，准备添加新值
-                openInputModal(currentEditingAffix.id, currentEditingAffix.baseName);
-            });
             document.getElementById('deleteBtn').addEventListener('click', deleteInput);
             document.getElementById('cancelBtn').addEventListener('click', closeInputModal);
             
@@ -2317,7 +3238,7 @@
             document.getElementById('importFile').addEventListener('change', importData);
         };
         
-        // 导入数据
+        // 导入数据（包含向后兼容）
         const importData = (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -2326,21 +3247,59 @@
             reader.onload = (event) => {
                 try {
                     const data = JSON.parse(event.target.result);
-                    if (data.affixData) {
-                        affixData = data.affixData;
-                        saveToLocalStorage();
-                        
-                        if (data.theme) {
-                            localStorage.setItem('theme', data.theme);
-                            loadTheme();
+                    let importedEssenceData = {};
+                    
+                    if (data.essenceData) {
+                        importedEssenceData = data.essenceData;
+                    } else if (data.affixData) {
+                        importedEssenceData = data.affixData;
+                    }
+                    
+                    // 迁移旧版essenceId到新版
+                    const newEssenceData = {};
+                    Object.keys(importedEssenceData).forEach(essenceId => {
+                        let values = importedEssenceData[essenceId];
+                        if (typeof values === 'string') {
+                            values = [values];
                         }
                         
-                        renderCategories();
-                        updateProgress();
-                        alert('数据导入成功！');
-                    } else {
-                        alert('导入失败：数据格式错误');
+                        const newId = migrateEssenceId(essenceId);
+                        newEssenceData[newId] = values;
+                    });
+                    essenceData = newEssenceData;
+                    
+                    let importedRecentEssences = [];
+                    if (data.recentEssences) {
+                        importedRecentEssences = data.recentEssences;
+                    } else if (data.recentAffixes) {
+                        importedRecentEssences = data.recentAffixes;
                     }
+                    
+                    // 迁移recentEssences中的ID
+                    recentEssences = importedRecentEssences.map(item => {
+                        return { ...item, id: migrateEssenceId(item.id) };
+                    }).filter(item => 
+                        essenceData[item.id] && essenceData[item.id].length > 0
+                    );
+                    
+                    saveToLocalStorage();
+                    
+                    if (data.theme) {
+                        localStorage.setItem('theme', data.theme);
+                        loadTheme();
+                    }
+                    
+                    // 关闭筛选功能
+                    const filterBtn = document.getElementById('filter111Btn');
+                    filterBtn.classList.remove('active');
+                    document.querySelectorAll('.essence-card').forEach(card => {
+                        card.classList.remove('highlight-111');
+                    });
+                    
+                    renderCategories();
+                    updateProgress();
+                    updateRecentEssencesDisplay();
+                    alert('数据导入成功！');
                 } catch (error) {
                     alert('导入失败：文件格式错误');
                 }
@@ -2353,94 +3312,16 @@
         
         // 地图刷取推荐系统
         
-        // 初始化掉落配置选择器
-        const initConfigSelector = () => {
-            // 生成附加属性选项
-            const addAttrGrid = document.querySelector('.add-attr-grid');
-            addAttrGrid.innerHTML = '';
-            allAddProps.forEach(prop => {
-                const item = document.createElement('label');
-                item.className = 'sub-attr-item';
-                item.innerHTML = `
-                    <input type="radio" name="sub-attr" value="${prop}" data-type="add">
-                    <span>${prop}</span>
-                `;
-                addAttrGrid.appendChild(item);
-            });
-            
-            // 生成技能属性选项
-            const skillAttrGrid = document.querySelector('.skill-attr-grid');
-            skillAttrGrid.innerHTML = '';
-            allSkillProps.forEach(prop => {
-                const item = document.createElement('label');
-                item.className = 'sub-attr-item';
-                item.innerHTML = `
-                    <input type="radio" name="sub-attr" value="${prop}" data-type="skill">
-                    <span>${prop}</span>
-                `;
-                skillAttrGrid.appendChild(item);
-            });
-            
-            // 主属性选择限制（最多选3个）
-            const mainAttrCheckboxes = document.querySelectorAll('.main-attr');
-            mainAttrCheckboxes.forEach(checkbox => {
-                checkbox.addEventListener('change', () => {
-                    const checkedBoxes = document.querySelectorAll('.main-attr:checked');
-                    if (checkedBoxes.length > 3) {
-                        checkbox.checked = false;
-                        alert('主属性最多只能选择3个！');
-                    }
-                });
-            });
-            
-            // 标签页切换
-            const tabBtns = document.querySelectorAll('.tab-btn');
-            tabBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // 移除所有active类
-                    tabBtns.forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.sub-attr-grid').forEach(grid => grid.classList.remove('active'));
-                    
-                    // 添加active类到当前按钮和对应网格
-                    btn.classList.add('active');
-                    const tab = btn.dataset.tab;
-                    document.querySelector(`.${tab}-attr-grid`).classList.add('active');
-                    
-                    // 清除选中的副属性
-                    document.querySelectorAll('input[name="sub-attr"]').forEach(input => input.checked = false);
-                });
-            });
-        };
-        
-        // 获取用户选择的配置
-        const getUserConfig = () => {
-            const mainAttrs = Array.from(document.querySelectorAll('.main-attr:checked')).map(cb => cb.value);
-            const subAttr = document.querySelector('input[name="sub-attr"]:checked');
-            
-            return {
-                mainAttrs,
-                subAttr: subAttr ? {
-                    value: subAttr.value,
-                    type: subAttr.dataset.type
-                } : null
-            };
-        };
-        
-        // 检查配置是否完整
-        const isConfigComplete = (config) => {
-            return config.mainAttrs.length === 3 && config.subAttr !== null;
-        };
-        
         // 从词条名称解析组合
-        const parseAffixName = (name) => {
+        const parseEssenceName = (name) => {
             if (name.length < 3) return null;
             
             const prefix = name[0];
-            const attrSuffix = name[1];
+            const secondarySuffix = name[1];
             const skillSuffix = name[2];
             
-            // 映射前缀到主属性
-            const mainAttrMap = {
+            // 映射前缀到基础属性
+            const prefixToAttributeMap = {
                 '敏': '敏捷提升',
                 '力': '力量提升',
                 '意': '意志提升',
@@ -2449,7 +3330,7 @@
             };
             
             // 映射属性后缀到附加属性
-            const attrMap = {
+            const suffixToSecondaryMap = {
                 '攻': '攻击提升',
                 '生': '生命提升',
                 '物': '物理伤害提升',
@@ -2465,7 +3346,7 @@
             };
             
             // 映射技能后缀到技能属性
-            const skillMap = {
+            const suffixToSkillMap = {
                 '强': '强攻',
                 '压': '压制',
                 '追': '追袭',
@@ -2483,250 +3364,294 @@
             };
             
             return {
-                mainAttr: mainAttrMap[prefix],
-                attr: attrMap[attrSuffix],
-                skill: skillMap[skillSuffix]
+                attribute: prefixToAttributeMap[prefix],
+                secondary: suffixToSecondaryMap[secondarySuffix],
+                skill: suffixToSkillMap[skillSuffix]
             };
         };
         
-        // 获取主属性ID
-        const getCategoryId = (mainAttr) => {
+        // 获取基础属性ID
+        const getAttributeId = (attribute) => {
             return {
                 '敏捷提升': 'agility',
                 '力量提升': 'strength',
                 '意志提升': 'will',
-                '智识提升': 'intelligence',
+                '智识提升': 'intellect',
                 '主能力提升': 'main'
-            }[mainAttr];
+            }[attribute];
         };
         
         // 获取附加属性ID
-        const getAttributeId = (attr) => {
+        const getSecondaryId = (secondary) => {
             return {
                 '攻击提升': 'attack',
-                '生命提升': 'life',
+                '生命提升': 'hp',
                 '物理伤害提升': 'physical',
-                '灼热伤害提升': 'fire',
-                '电磁伤害提升': 'electro',
-                '寒冷伤害提升': 'cold',
+                '灼热伤害提升': 'heat',
+                '电磁伤害提升': 'electric',
+                '寒冷伤害提升': 'cryo',
                 '自然伤害提升': 'nature',
-                '暴击率提升': 'crit',
-                '源石技艺提升': 'origin',
+                '暴击率提升': 'critical',
+                '源石技艺提升': 'arts',
                 '终结技充能效率提升': 'ultimate',
-                '终结技充能效率提升': 'ultimate',
-                '法术伤害提升': 'magic',
-                '治疗效率提升': 'heal'
-            }[attr];
+                '法术伤害提升': 'artsdmg',
+                '治疗效率提升': 'treatment'
+            }[secondary];
         };
         
         // 获取技能属性ID
         const getSkillId = (skill) => {
             return {
-                '强攻': 'strong',
-                '压制': 'suppress',
-                '追袭': 'pursue',
-                '粉碎': 'crush',
-                '昂扬': '昂扬',
-                '巧技': 'skill',
-                '残暴': 'brutal',
-                '附术': 'attach',
-                '医疗': 'medical',
-                '切骨': 'bone',
-                '迸发': 'burst',
-                '夜幕': 'night',
+                '强攻': 'assault',
+                '压制': 'suppression',
+                '追袭': 'pursuit',
+                '粉碎': 'crusher',
+                '昂扬': 'inspiring',
+                '巧技': 'combative',
+                '残暴': 'brutality',
+                '附术': 'infliction',
+                '医疗': 'medicant',
+                '切骨': 'fracture',
+                '迸发': 'detonate',
+                '夜幕': 'twilight',
                 '流转': 'flow',
-                '效益': 'benefit'
+                '效益': 'efficacy'
             }[skill];
         };
         
         // 检查用户是否已拥有该组合
-        const hasAffixCombo = (mainAttr, attr, skill) => {
+        const hasEssenceCombo = (attribute, secondary, skill) => {
             // 生成可能的词条ID
-            const mainId = getCategoryId(mainAttr);
-            const attrId = getAttributeId(attr);
+            const attributeId = getAttributeId(attribute);
+            const secondaryId = getSecondaryId(secondary);
             const skillId = getSkillId(skill);
             
-            if (!mainId || !attrId || !skillId) return false;
+            if (!attributeId || !secondaryId || !skillId) return false;
             
             // 检查是否存在该组合
-            const affixId = `${mainId}-${attrId}-${skillId}`;
-            return affixData[affixId] !== undefined;
+            const essenceId = `${attributeId}-${secondaryId}-${skillId}`;
+            return essenceData[essenceId] !== undefined;
         };
         
+        const ATTRIBUTES = ["敏捷提升", "力量提升", "意志提升", "智识提升", "主能力提升"];
+
+        const generateAttributeCombinations = (filterAttribute = null) => {
+            const combinations = [];
+            for (let i = 0; i < ATTRIBUTES.length; i++) {
+                for (let j = i + 1; j < ATTRIBUTES.length; j++) {
+                    for (let k = j + 1; k < ATTRIBUTES.length; k++) {
+                        const comboArr = [ATTRIBUTES[i], ATTRIBUTES[j], ATTRIBUTES[k]];
+                        if (!filterAttribute || comboArr.includes(filterAttribute)) {
+                            combinations.push(comboArr);
+                        }
+                    }
+                }
+            }
+            return combinations;
+        };
+
         // 计算推荐
-        const calculateRecommendations = (userInput, userCollection) => {
+        const calculateRecommendations = (userInput, essenceData) => {
+            // 本地版本的 hasEssenceCombo，使用传入的 essenceData 参数
+            const hasEssenceComboLocal = (attribute, secondary, skill) => {
+                const attributeId = getAttributeId(attribute);
+                const secondaryId = getSecondaryId(secondary);
+                const skillId = getSkillId(skill);
+                
+                if (!attributeId || !secondaryId || !skillId) return false;
+                
+                const essenceId = `${attributeId}-${secondaryId}-${skillId}`;
+                return essenceData[essenceId] !== undefined;
+            };
+            
             if (userInput) {
-                // 模式A：精准配方推荐
-                const combo = parseAffixName(userInput);
-                if (!combo || !combo.mainAttr || !combo.attr || !combo.skill) {
+                // 模式A：精准推荐
+                const combo = parseEssenceName(userInput);
+                if (!combo || !combo.attribute || !combo.secondary || !combo.skill) {
                     return [{ warning: '输入格式错误，请输入正确的组合（如：敏攻强）' }];
                 }
                 
                 // 已拥有检测
-                if (hasAffixCombo(combo.mainAttr, combo.attr, combo.skill)) {
-                    return [{ warning: '您已拥有该组合，无需重复刷取' }];
-                }
+                const alreadyOwned = hasEssenceComboLocal(combo.attribute, combo.secondary, combo.skill);
                 
-                // 生成两个方案
+                // 生成所有可能的方案（类似全局推荐，但确保包含用户输入的组合）
                 const plans = [];
+                
+                // 生成所有可能的3基础属性组合（共10种），但必须包含用户指定的基础属性
+                const attributeCombinations = generateAttributeCombinations(combo.attribute);
                 
                 // 方案1：锁定附加属性
                 Object.entries(stageData).forEach(([stage, data]) => {
-                    if (data.add.includes(combo.attr)) {
-                        // 选择不重复的3个主属性
-                        const allMainAttrs = ["敏捷提升", "力量提升", "意志提升", "智识提升", "主能力提升"];
-                        const selectedMainAttrs = [combo.mainAttr];
-                        
-                        // 添加其他两个不重复的主属性
-                        allMainAttrs.forEach(attr => {
-                            if (attr !== combo.mainAttr && selectedMainAttrs.length < 3) {
-                                selectedMainAttrs.push(attr);
-                            }
-                        });
-                        
-                        // 计算有效掉落率
-                        const TotalPossibilities = 3 * 8; // 主属性3种可能，随机副词条8种可能
-                        let OwnedCount = 0;
-                        const missingSkills = [];
-                        
-                        // 遍历所有可能的组合结果
-                        selectedMainAttrs.forEach(mainAttr => {
-                            data.skill.forEach(skillAttr => {
-                                if (hasAffixCombo(mainAttr, combo.attr, skillAttr)) {
-                                    OwnedCount++;
-                                } else {
-                                    missingSkills.push(skillAttr);
-                                }
+                    if (data.secondary.includes(combo.secondary) && data.skill.includes(combo.skill)) {
+                        // 遍历所有包含用户基础属性的3基础属性组合
+                        attributeCombinations.forEach(selectedAttributes => {
+                            // 计算有效掉落率
+                            const TotalPossibilities = 3 * 8;
+                            let OwnedCount = 0;
+                            
+                            // 遍历所有可能的组合结果
+                            selectedAttributes.forEach(attribute => {
+                                data.skill.forEach(skillAttribute => {
+                                    if (hasEssenceComboLocal(attribute, combo.secondary, skillAttribute)) {
+                                        OwnedCount++;
+                                    }
+                                });
                             });
-                        });
-                        
-                        // 计算有效概率
-                        const EffectiveProbability = (TotalPossibilities - OwnedCount) / TotalPossibilities;
-                        
-                        plans.push({
-                            stage,
-                            config: {
-                                mainAttrs: selectedMainAttrs,
-                                subAttr: {
-                                    value: combo.attr,
-                                    type: 'add'
-                                }
-                            },
-                            must: [combo.attr],
-                            random: missingSkills.length > 0 ? missingSkills : data.skill.filter(s => s !== combo.skill),
-                            probability: EffectiveProbability,
-                            score: EffectiveProbability,
-                            totalPossibilities: TotalPossibilities,
-                            ownedCount: OwnedCount,
-                            ownedCombos: selectedMainAttrs.flatMap(mainAttr => 
-                                data.skill.map(skillAttr => ({ main: mainAttr, add: combo.attr, skill: skillAttr }))
-                                    .filter(c => hasAffixCombo(c.main, c.add, c.skill))
+                            
+                            // 计算有效概率
+                            const EffectiveProbability = (TotalPossibilities - OwnedCount) / TotalPossibilities;
+                            
+                            plans.push({
+                                stage,
+                                config: {
+                                    attributes: selectedAttributes,
+                                    secondaryskill: {
+                                        value: combo.secondary,
+                                        type: 'secondary'
+                                    }
+                                },
+                                must: [combo.secondary],
+                                random: [...data.skill].sort((a, b) => allSkillProps.indexOf(a) - allSkillProps.indexOf(b)),
+                                probability: EffectiveProbability,
+                                score: EffectiveProbability,
+                                totalPossibilities: TotalPossibilities,
+                                ownedCount: OwnedCount,
+                                ownedCombos: selectedAttributes.flatMap(attribute => 
+                                data.skill.map(skillAttribute => ({ attribute: attribute, secondary: combo.secondary, skill: skillAttribute }))
+                                    .filter(c => hasEssenceComboLocal(c.attribute, c.secondary, c.skill))
+                            ),
+                            unownedCombos: selectedAttributes.flatMap(attribute => 
+                                data.skill.map(skillAttribute => ({ attribute: attribute, secondary: combo.secondary, skill: skillAttribute }))
+                                    .filter(c => !hasEssenceComboLocal(c.attribute, c.secondary, c.skill))
                             )
+                            });
                         });
                     }
                 });
                 
                 // 方案2：锁定技能属性
                 Object.entries(stageData).forEach(([stage, data]) => {
-                    if (data.skill.includes(combo.skill)) {
-                        // 选择不重复的3个主属性
-                        const allMainAttrs = ["敏捷提升", "力量提升", "意志提升", "智识提升", "主能力提升"];
-                        const selectedMainAttrs = [combo.mainAttr];
-                        
-                        // 添加其他两个不重复的主属性
-                        allMainAttrs.forEach(attr => {
-                            if (attr !== combo.mainAttr && selectedMainAttrs.length < 3) {
-                                selectedMainAttrs.push(attr);
-                            }
-                        });
-                        
-                        // 计算有效掉落率
-                        const TotalPossibilities = 3 * 8; // 主属性3种可能，随机副词条8种可能
-                        let OwnedCount = 0;
-                        const missingAttrs = [];
-                        
-                        // 遍历所有可能的组合结果
-                        selectedMainAttrs.forEach(mainAttr => {
-                            data.add.forEach(addAttr => {
-                                if (hasAffixCombo(mainAttr, addAttr, combo.skill)) {
-                                    OwnedCount++;
-                                } else {
-                                    missingAttrs.push(addAttr);
-                                }
+                    if (data.skill.includes(combo.skill) && data.secondary.includes(combo.secondary)) {
+                        // 遍历所有包含用户基础属性的3基础属性组合
+                        attributeCombinations.forEach(selectedAttributes => {
+                            // 计算有效掉落率
+                            const TotalPossibilities = 3 * 8;
+                            let OwnedCount = 0;
+                            
+                            // 遍历所有可能的组合结果
+                            selectedAttributes.forEach(attribute => {
+                                data.secondary.forEach(secondary => {
+                                    if (hasEssenceComboLocal(attribute, secondary, combo.skill)) {
+                                        OwnedCount++;
+                                    }
+                                });
                             });
-                        });
-                        
-                        // 计算有效概率
-                        const EffectiveProbability = (TotalPossibilities - OwnedCount) / TotalPossibilities;
-                        
-                        plans.push({
-                            stage,
-                            config: {
-                                mainAttrs: selectedMainAttrs,
-                                subAttr: {
-                                    value: combo.skill,
-                                    type: 'skill'
-                                }
-                            },
-                            must: [combo.skill],
-                            random: missingAttrs.length > 0 ? missingAttrs : data.add.filter(a => a !== combo.attr),
-                            probability: EffectiveProbability,
-                            score: EffectiveProbability,
-                            totalPossibilities: TotalPossibilities,
-                            ownedCount: OwnedCount,
-                            ownedCombos: selectedMainAttrs.flatMap(mainAttr => 
-                                data.add.map(addAttr => ({ main: mainAttr, add: addAttr, skill: combo.skill }))
-                                    .filter(c => hasAffixCombo(c.main, c.add, c.skill))
+                            
+                            // 计算有效概率
+                            const EffectiveProbability = (TotalPossibilities - OwnedCount) / TotalPossibilities;
+                            
+                            plans.push({
+                                stage,
+                                config: {
+                                    attributes: selectedAttributes,
+                                    secondaryskill: {
+                                        value: combo.skill,
+                                        type: 'skill'
+                                    }
+                                },
+                                must: [combo.skill],
+                                random: [...data.secondary].sort((a, b) => allAddProps.indexOf(a) - allAddProps.indexOf(b)),
+                                probability: EffectiveProbability,
+                                score: EffectiveProbability,
+                                totalPossibilities: TotalPossibilities,
+                                ownedCount: OwnedCount,
+                                ownedCombos: selectedAttributes.flatMap(attribute => 
+                                data.secondary.map(secondary => ({ attribute: attribute, secondary: secondary, skill: combo.skill }))
+                                    .filter(c => hasEssenceComboLocal(c.attribute, c.secondary, c.skill))
+                            ),
+                            unownedCombos: selectedAttributes.flatMap(attribute => 
+                                data.secondary.map(secondary => ({ attribute: attribute, secondary: secondary, skill: combo.skill }))
+                                    .filter(c => !hasEssenceComboLocal(c.attribute, c.secondary, c.skill))
                             )
+                            });
                         });
                     }
                 });
                 
-                // 排序并返回前3个（优先考虑概率）
+                // 排序并返回前3个（优先考虑概率，其次优先考虑random中包含目标属性的方案）
                 plans.sort((a, b) => {
-                    // 首先比较概率
+                    // 判断方案中是否包含目标属性在random中
+                    const aHasTarget = (a.config.secondaryskill.type === 'secondary' && a.random.includes(combo.skill)) 
+                                    || (a.config.secondaryskill.type === 'skill' && a.random.includes(combo.secondary));
+                    const bHasTarget = (b.config.secondaryskill.type === 'secondary' && b.random.includes(combo.skill)) 
+                                    || (b.config.secondaryskill.type === 'skill' && b.random.includes(combo.secondary));
+                    
+                    // 优先推荐random中包含目标属性的方案
+                    if (aHasTarget !== bHasTarget) {
+                        return aHasTarget ? -1 : 1;
+                    }
+                    
+                    // 然后比较概率（降序）
                     if (b.probability !== a.probability) {
                         return b.probability - a.probability;
                     }
-                    // 然后比较随机可能的数量
+                    
+                    // 最后比较随机可能的数量（降序）
                     return b.random.length - a.random.length;
                 });
-                return plans.slice(0, 3);
-            } else {
-                // 模式B：智能补缺推荐
-                // 分析用户缺口
                 
-                // 生成所有可能的组合
-                const allPossibleCombos = [];
-                const mainAttrs = ["敏捷提升", "力量提升", "意志提升", "智识提升", "主能力提升"];
-                const addAttrs = ["攻击提升", "生命提升", "物理伤害提升", "灼热伤害提升", "电磁伤害提升", "寒冷伤害提升", "自然伤害提升", "暴击率提升", "源石技艺提升", "终结技充能效率提升", "法术伤害提升", "治疗效率提升"];
-                const skillAttrs = ["强攻", "压制", "追袭", "粉碎", "巧技", "迸发", "流转", "效益", "昂扬", "附术", "医疗", "切骨", "残暴", "夜幕"];
+                // 返回前3个方案（优先不同地图，不足时补充相同地图的不同方案，相同关卡连续显示）
+                const usedStages = new Set();
+                const uniquePlans = [];
+                const stagePlansMap = new Map();
                 
-                mainAttrs.forEach(mainAttr => {
-                    addAttrs.forEach(addAttr => {
-                        skillAttrs.forEach(skillAttr => {
-                            allPossibleCombos.push({
-                                main: mainAttr,
-                                add: addAttr,
-                                skill: skillAttr
-                            });
-                        });
-                    });
-                });
-                
-                if (allPossibleCombos.length === 0) {
-                    return [{ warning: '暂无推荐方案' }];
+                for (const plan of plans) {
+                    plan.alreadyOwned = alreadyOwned;
+                    // 按关卡分组
+                    if (!stagePlansMap.has(plan.stage)) {
+                        stagePlansMap.set(plan.stage, []);
+                    }
+                    stagePlansMap.get(plan.stage).push(plan);
                 }
                 
-                // 生成所有可能的3主属性组合（共10种）
-                const mainAttrCombinations = [];
-                for (let i = 0; i < mainAttrs.length; i++) {
-                    for (let j = i + 1; j < mainAttrs.length; j++) {
-                        for (let k = j + 1; k < mainAttrs.length; k++) {
-                            mainAttrCombinations.push([mainAttrs[i], mainAttrs[j], mainAttrs[k]]);
+                // 优先选择不同关卡的第一个方案
+                let count = 0;
+                for (const [stage, stagePlans] of stagePlansMap) {
+                    if (count >= 3) break;
+                    uniquePlans.push(stagePlans[0]);
+                    stagePlans.shift();
+                    count++;
+                }
+                
+                // 如果不足3个，从已选关卡中补充其他方案（确保相同关卡连续）
+                if (uniquePlans.length < 3) {
+                    for (const plan of uniquePlans) {
+                        if (uniquePlans.length >= 3) break;
+                        const remainingStagePlans = stagePlansMap.get(plan.stage);
+                        if (remainingStagePlans && remainingStagePlans.length > 0) {
+                            // 在当前关卡方案后面插入同一关卡的其他方案
+                            const index = uniquePlans.indexOf(plan);
+                            while (remainingStagePlans.length > 0 && uniquePlans.length < 3) {
+                                const extraPlan = remainingStagePlans.shift();
+                                // 检查是否重复
+                                const isDuplicate = uniquePlans.some(existing => 
+                                    existing.stage === extraPlan.stage &&
+                                    existing.config.attributes.join(',') === extraPlan.config.attributes.join(',') &&
+                                    existing.config.secondaryskill.value === extraPlan.config.secondaryskill.value
+                                );
+                                if (!isDuplicate) {
+                                    uniquePlans.splice(index + 1, 0, extraPlan);
+                                }
+                            }
                         }
                     }
                 }
+                
+                return uniquePlans;
+            } else {
+                // 模式B：全局推荐
+                // 生成所有可能的3基础属性组合（共10种）
+                const attributeCombinations = generateAttributeCombinations();
                 
                 // 全局贪心搜索
                 const allPlans = [];
@@ -2734,61 +3659,46 @@
                 // 遍历所有关卡
                 Object.entries(stageData).forEach(([stage, data]) => {
                     // 遍历所有可能的副属性作为lockedSub
-                    const allPossibleSubAttrs = [...data.add, ...data.skill];
+                    const allPossibleSecondaryAttrs = [...data.secondary, ...data.skill];
                     
-                    allPossibleSubAttrs.forEach(lockedSub => {
+                    allPossibleSecondaryAttrs.forEach(lockedSub => {
                         // 确定lockedSub的类型
-                        const subType = data.add.includes(lockedSub) ? 'add' : 'skill';
+                        const secondaryType = data.secondary.includes(lockedSub) ? 'secondary' : 'skill';
                         
-                        // 遍历所有可能的3主属性组合
-                        mainAttrCombinations.forEach(mainCombo => {
+                        // 遍历所有可能的3基础属性组合
+                        attributeCombinations.forEach(attributeCombo => {
                             // 计算有效掉落率
-                            const TotalPossibilities = 3 * 8; // 主属性3种可能，随机副词条8种可能
-                            let OwnedCount = 0;
+                            const TotalPossibilities = 3 * 8;
+                            const ownedCombos = [];
                             const coveredCombos = [];
                             
                             // 遍历所有可能的组合结果
-                            mainCombo.forEach(mainAttr => {
-                                if (subType === 'add') {
+                            attributeCombo.forEach(attribute => {
+                                if (secondaryType === 'secondary') {
                                     // 锁定附加属性，随机技能属性
-                                    data.skill.forEach(skillAttr => {
-                                        if (hasAffixCombo(mainAttr, lockedSub, skillAttr)) {
-                                            OwnedCount++;
+                                    data.skill.forEach(skillAttribute => {
+                                        const combo = { attribute: attribute, secondary: lockedSub, skill: skillAttribute };
+                                        if (hasEssenceComboLocal(attribute, lockedSub, skillAttribute)) {
+                                            ownedCombos.push(combo);
                                         } else {
-                                            coveredCombos.push({ main: mainAttr, add: lockedSub, skill: skillAttr });
+                                            coveredCombos.push(combo);
                                         }
                                     });
                                 } else {
                                     // 锁定技能属性，随机附加属性
-                                    data.add.forEach(addAttr => {
-                                        if (hasAffixCombo(mainAttr, addAttr, lockedSub)) {
-                                            OwnedCount++;
+                                    data.secondary.forEach(secondary => {
+                                        const combo = { attribute: attribute, secondary: secondary, skill: lockedSub };
+                                        if (hasEssenceComboLocal(attribute, secondary, lockedSub)) {
+                                            ownedCombos.push(combo);
                                         } else {
-                                            coveredCombos.push({ main: mainAttr, add: addAttr, skill: lockedSub });
-                                        }
-                                    });
-                                }
-                            });
-                            
-                            // 收集已有的组合
-                            const ownedCombos = [];
-                            mainCombo.forEach(mainAttr => {
-                                if (subType === 'add') {
-                                    data.skill.forEach(skillAttr => {
-                                        if (hasAffixCombo(mainAttr, lockedSub, skillAttr)) {
-                                            ownedCombos.push({ main: mainAttr, add: lockedSub, skill: skillAttr });
-                                        }
-                                    });
-                                } else {
-                                    data.add.forEach(addAttr => {
-                                        if (hasAffixCombo(mainAttr, addAttr, lockedSub)) {
-                                            ownedCombos.push({ main: mainAttr, add: addAttr, skill: lockedSub });
+                                            coveredCombos.push(combo);
                                         }
                                     });
                                 }
                             });
                             
                             // 计算有效概率
+                            const OwnedCount = ownedCombos.length;
                             const EffectiveProbability = (TotalPossibilities - OwnedCount) / TotalPossibilities;
                             
                             // 添加到方案列表
@@ -2796,30 +3706,75 @@
                                 allPlans.push({
                                     stage,
                                     config: {
-                                        mainAttrs: mainCombo,
-                                        subAttr: {
+                                        attributes: attributeCombo,
+                                        secondaryskill: {
                                             value: lockedSub,
-                                            type: subType
+                                            type: secondaryType
                                         }
                                     },
                                     must: [lockedSub],
-                                    random: subType === 'add' ? data.skill : data.add,
+                                    random: secondaryType === 'secondary' ? [...data.skill].sort((a, b) => allSkillProps.indexOf(a) - allSkillProps.indexOf(b)) : [...data.secondary].sort((a, b) => allAddProps.indexOf(a) - allAddProps.indexOf(b)),
+                                    probability: EffectiveProbability,
                                     score: EffectiveProbability,
-                                    effectiveProbability: EffectiveProbability,
                                     totalPossibilities: TotalPossibilities,
                                     ownedCount: OwnedCount,
                                     ownedCombos: ownedCombos,
+                                    unownedCombos: coveredCombos,
                                     coveredCombos: coveredCombos.slice(0, 5),
-                                    isAutoRecommend: true // 标记为智能推荐
+                                    isAutoRecommend: true
                                 });
                             }
                         });
                     });
                 });
                 
-                // 排序并返回前3个
+                // 排序并返回前3个方案（优先不同地图，不足时补充相同地图的不同方案，相同关卡连续显示）
                 allPlans.sort((a, b) => b.score - a.score);
-                return allPlans.slice(0, 3).length > 0 ? allPlans.slice(0, 3) : [{ warning: '暂无推荐方案' }];
+                const uniquePlans = [];
+                const stagePlansMap = new Map();
+                
+                // 按关卡分组
+                for (const plan of allPlans) {
+                    if (!stagePlansMap.has(plan.stage)) {
+                        stagePlansMap.set(plan.stage, []);
+                    }
+                    stagePlansMap.get(plan.stage).push(plan);
+                }
+                
+                // 优先选择不同关卡的第一个方案
+                let count = 0;
+                for (const [stage, stagePlans] of stagePlansMap) {
+                    if (count >= 3) break;
+                    uniquePlans.push(stagePlans[0]);
+                    stagePlans.shift();
+                    count++;
+                }
+                
+                // 如果不足3个，从已选关卡中补充其他方案（确保相同关卡连续）
+                if (uniquePlans.length < 3) {
+                    for (const plan of uniquePlans) {
+                        if (uniquePlans.length >= 3) break;
+                        const remainingStagePlans = stagePlansMap.get(plan.stage);
+                        if (remainingStagePlans && remainingStagePlans.length > 0) {
+                            // 在当前关卡方案后面插入同一关卡的其他方案
+                            const index = uniquePlans.indexOf(plan);
+                            while (remainingStagePlans.length > 0 && uniquePlans.length < 3) {
+                                const extraPlan = remainingStagePlans.shift();
+                                // 检查是否重复
+                                const isDuplicate = uniquePlans.some(existing => 
+                                    existing.stage === extraPlan.stage &&
+                                    existing.config.attributes.join(',') === extraPlan.config.attributes.join(',') &&
+                                    existing.config.secondaryskill.value === extraPlan.config.secondaryskill.value
+                                );
+                                if (!isDuplicate) {
+                                    uniquePlans.splice(index + 1, 0, extraPlan);
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return uniquePlans.length > 0 ? uniquePlans : [{ allOwned: true }];
             }
         };
         
@@ -2827,10 +3782,27 @@
         const renderRecommendations = (recommendations) => {
             const recommendList = document.getElementById('recommendList');
             recommendList.innerHTML = '';
+            const ownedWarningEl = document.getElementById('ownedWarning');
+            
+            // 检测是否全部拥有
+            if (recommendations.length === 1 && recommendations[0].allOwned) {
+                ownedWarningEl.textContent = '⚠ 您已拥有全部基质';
+                ownedWarningEl.style.display = 'inline';
+                return;
+            }
             
             if (recommendations.length === 0) {
                 recommendList.innerHTML = '<div class="no-recommendations">暂无推荐</div>';
                 return;
+            }
+            
+            // 检查是否有已拥有的基质
+            const hasOwned = recommendations.some(rec => rec.alreadyOwned);
+            if (hasOwned) {
+                ownedWarningEl.textContent = '⚠ 您已拥有该基质';
+                ownedWarningEl.style.display = 'inline';
+            } else {
+                ownedWarningEl.style.display = 'none';
             }
             
             recommendations.forEach(rec => {
@@ -2847,12 +3819,12 @@
                     let cardContent = `
                         <h3>推荐前往：${rec.stage}</h3>
                         <div class="recommend-config">
-                            <div class="recommend-config-label">主属性刻写</div>
-                            <div class="recommend-config-value">${rec.config.mainAttrs.map(attr => attr.charAt(0)).join('、')}</div>
+                            <div class="recommend-config-label">基础属性刻写</div>
+                            <div class="recommend-config-value" style="color: #10b981; font-weight: 500;">${rec.config.attributes.map(attr => attr.charAt(0)).join('、')}</div>
                         </div>
                         <div class="recommend-config">
                             <div class="recommend-config-label">附加/技能属性刻写</div>
-                            <div class="recommend-config-value">${rec.config.subAttr.value}</div>
+                            <div class="recommend-config-value" style="color: #10b981; font-weight: 500;">${rec.config.secondaryskill.value}</div>
                         </div>
                     `;
                     
@@ -2865,7 +3837,7 @@
                                 <div class="recommend-config-label">掉落未拥有基质概率</div>
                                 <div class="recommend-config-value">
                                     ${(probability * 100).toFixed(2)}% (${availableCount}/${rec.totalPossibilities})
-                                    <span class="owned-info" title="点击查看已有组合" style="cursor: pointer; color: #3a86ff;">?</span>
+                                    <span class="owned-info" title="点击查看已拥有基质" style="cursor: pointer; color: #3a86ff;">?</span>
                                 </div>
                             </div>
                         `;
@@ -2877,65 +3849,20 @@
                             <div class="recommend-prediction-label">掉落预测</div>
                             <div class="recommend-prediction-value">
                                 必定获得：<span class="must">${rec.must.join('、')}</span><br>
-                                随机可能：<span class="random">${rec.random.join('、')}</span>
+                                可能获得：<span class="random">${rec.random.join('、')}</span>
                             </div>
                         </div>
                     `;
-                    
-                    // 显示主要获取（如果有，但智能推荐不显示）
-                    if (rec.coveredCombos && rec.coveredCombos.length > 0 && !rec.isAutoRecommend) {
-                        const mainGets = rec.coveredCombos.map(combo => {
-                            // 转换为类似‘敏攻强’的显示方式
-                            const mainPrefix = combo.main.charAt(0);
-                            const attrSuffix = {
-                                '攻击提升': '攻',
-                                '生命提升': '生',
-                                '物理伤害提升': '物',
-                                '灼热伤害提升': '灼',
-                                '电磁伤害提升': '电',
-                                '寒冷伤害提升': '寒',
-                                '自然伤害提升': '自',
-                                '暴击率提升': '暴',
-                                '源石技艺提升': '源',
-                                '终结技充能效率提升': '终',
-                                '法术伤害提升': '法',
-                                '治疗效率提升': '治'
-                            }[combo.add] || combo.add;
-                            const skillSuffix = {
-                                '强攻': '强',
-                                '压制': '压',
-                                '追袭': '追',
-                                '粉碎': '粉',
-                                '昂扬': '昂',
-                                '巧技': '巧',
-                                '残暴': '残',
-                                '附术': '附',
-                                '医疗': '医',
-                                '切骨': '切',
-                                '迸发': '迸',
-                                '夜幕': '夜',
-                                '流转': '流',
-                                '效益': '效'
-                            }[combo.skill] || combo.skill;
-                            return mainPrefix + attrSuffix + skillSuffix;
-                        }).join('、');
-                        cardContent += `
-                            <div class="recommend-config">
-                                <div class="recommend-config-label">主要获取</div>
-                                <div class="recommend-config-value">${mainGets}</div>
-                            </div>
-                        `;
-                    }
                     
                     card.innerHTML = cardContent;
                     
                     // 为问号图标添加点击事件
                     const ownedInfoSpan = card.querySelector('.owned-info');
-                    if (ownedInfoSpan && rec.ownedCombos && rec.ownedCombos.length > 0) {
+                    if (ownedInfoSpan && rec.ownedCombos) {
                         ownedInfoSpan.addEventListener('click', () => {
-                            const ownedList = rec.ownedCombos.map(combo => {
-                                const mainPrefix = combo.main.charAt(0);
-                                const attrSuffix = {
+                            const formatCombo = (combo) => {
+                                const attributePrefix = combo.attribute.charAt(0);
+                                const secondarySuffix = {
                                     '攻击提升': '攻',
                                     '生命提升': '生',
                                     '物理伤害提升': '物',
@@ -2948,7 +3875,7 @@
                                     '终结技充能效率提升': '终',
                                     '法术伤害提升': '法',
                                     '治疗效率提升': '治'
-                                }[combo.add] || combo.add;
+                                }[combo.secondary] || combo.secondary;
                                 const skillSuffix = {
                                     '强攻': '强',
                                     '压制': '压',
@@ -2965,41 +3892,524 @@
                                     '流转': '流',
                                     '效益': '效'
                                 }[combo.skill] || combo.skill;
-                                return mainPrefix + attrSuffix + skillSuffix;
-                            }).join('、');
-                            alert(`已有组合：${ownedList}`);
+                                return attributePrefix + secondarySuffix + skillSuffix;
+                            };
+                            
+                            const unownedList = rec.unownedCombos && rec.unownedCombos.length > 0 
+                                ? rec.unownedCombos.map(formatCombo).join('、') 
+                                : '无';
+                            const ownedList = rec.ownedCombos && rec.ownedCombos.length > 0 
+                                ? rec.ownedCombos.map(formatCombo).join('、') 
+                                : '无';
+                            
+                            alert(`未拥有基质：${unownedList}\n已拥有基质：${ownedList}`);
                         });
                     }
                 }
                 recommendList.appendChild(card);
             });
         };
-        
-        // 绑定推荐按钮事件
-        const bindRecommendEvents = () => {
-            // 推荐按钮
-            document.getElementById('recommendBtn').addEventListener('click', () => {
-                const targetAffix = document.getElementById('targetAffix').value.trim();
-                if (!targetAffix) {
-                    alert('请输入目标组合（如：敏攻强）');
-                    return;
-                }
-                const recommendations = calculateRecommendations(targetAffix, affixData);
-                renderRecommendations(recommendations);
+
+        // 新增代码开始：计算预计剩余天数
+        // 深拷贝函数
+        const deepCloneEssenceData = (obj) => {
+            return JSON.parse(JSON.stringify(obj));
+        };
+
+        // 生成所有可能的基质ID列表（共840个）
+        const generateAllEssenceIds = () => {
+            const ids = [];
+            data.attribute.forEach(attr => {
+                data.secondary.forEach(sec => {
+                    data.skill.forEach(skl => {
+                        ids.push(`${attr.id}-${sec.id}-${skl.id}`);
+                    });
+                });
             });
+            return ids;
+        };
+
+        // 根据 plan.config 构建该方案的24个具体基质ID
+        const buildPlanEssenceIds = (plan) => {
+            const stage = plan.stage;
+            const stageInfo = stageData[stage];
+            if (!stageInfo) return [];
+
+            const fixedType = plan.config.secondaryskill.type;
+            const fixedValue = plan.config.secondaryskill.value;
+            const attributes = plan.config.attributes;
+            const ids = [];
+
+            if (fixedType === 'secondary') {
+                // 锁定附加属性，随机技能属性
+                stageInfo.skill.forEach(skillName => {
+                    attributes.forEach(attrName => {
+                        const attrId = getAttributeId(attrName);
+                        const secId = getSecondaryId(fixedValue);
+                        const skillId = getSkillId(skillName);
+                        if (attrId && secId && skillId) {
+                            ids.push(`${attrId}-${secId}-${skillId}`);
+                        }
+                    });
+                });
+            } else {
+                // 锁定技能属性，随机附加属性
+                stageInfo.secondary.forEach(secName => {
+                    attributes.forEach(attrName => {
+                        const attrId = getAttributeId(attrName);
+                        const secId = getSecondaryId(secName);
+                        const skillId = getSkillId(fixedValue);
+                        if (attrId && secId && skillId) {
+                            ids.push(`${attrId}-${secId}-${skillId}`);
+                        }
+                    });
+                });
+            }
+
+            return ids;
+        };
+
+        // 生成里程碑目标节点
+        const generateMilestoneTargets = (currentCollected) => {
+            const targets = [];
+            const remaining = 840 - currentCollected;
             
-            // 智能推荐按钮
-            document.getElementById('autoRecommendBtn').addEventListener('click', () => {
-                const recommendations = calculateRecommendations(null, affixData);
-                renderRecommendations(recommendations);
+            let step;
+            if (remaining > 400)      step = 100;
+            else if (remaining > 200) step = 50;
+            else if (remaining > 80)  step = 25;
+            else if (remaining > 20)  step = 10;
+            else                      step = 5;
+
+            let nextTarget = Math.ceil(currentCollected / step) * step;
+            let currentStep = step;
+            while (nextTarget <= 840) {
+                if (nextTarget > currentCollected) {
+                    targets.push(nextTarget);
+                }
+                const remAtTarget = 840 - nextTarget;
+                if (remAtTarget <= 400 && currentStep > 50) currentStep = 50;
+                if (remAtTarget <= 200 && currentStep > 25) currentStep = 25;
+                if (remAtTarget <= 80  && currentStep > 10) currentStep = 10;
+                if (remAtTarget <= 20  && currentStep > 5)  currentStep = 5;
+                nextTarget += currentStep;
+            }
+
+            if (!targets.includes(840)) {
+                targets.push(840);
+                targets.sort((a, b) => a - b);
+            }
+            
+            return targets;
+        };
+
+        // 计算预计剩余天数
+        const calculateRemainingDays = () => {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // 步骤2：从全局变量提取已收集的ID集合
+                    const ownedIds = new Set(Object.keys(essenceData));
+                    const currentCollected = ownedIds.size;
+
+                    // 步骤3：计算当前剩余缺失总数
+                    let remaining = 840 - currentCollected;
+
+                    // 步骤4：如果 remaining === 0，直接显示祝贺文字
+                    if (remaining === 0) {
+                        resolve({ text: '恭喜！您已拥有了全部基质！', days: 0, milestones: [], isComplete: true });
+                        return;
+                    }
+
+                    // 生成里程碑目标节点
+                    const milestoneTargets = generateMilestoneTargets(currentCollected);
+                    const milestones = [];
+                    let currentTargetIndex = 0;
+
+                    // 步骤5：开始模拟
+                    // 深拷贝 essenceData 为 simData
+                    let simData = deepCloneEssenceData(essenceData);
+                    let accum = 0.0;
+                    let totalAttempts = 0;
+                    let currentCollectedSim = currentCollected;
+                    const MAX_ATTEMPTS = 5000;
+
+                    // 生成所有840个ID用于安全回退
+                    const allEssenceIds = generateAllEssenceIds();
+
+                    while (remaining > 0 && totalAttempts < MAX_ATTEMPTS) {
+                        // 步骤5a：获取当前最优方案
+                        const recommendations = calculateRecommendations(null, simData);
+
+                        let plan = recommendations[0];
+
+                        // 安全回退：如果没有推荐方案或全收集
+                        if (!plan || plan.allOwned) {
+                            // 手动扫描剩余ID
+                            let foundMissing = null;
+                            for (const id of allEssenceIds) {
+                                if (!simData.hasOwnProperty(id)) {
+                                    foundMissing = id;
+                                    break;
+                                }
+                            }
+                            if (foundMissing) {
+                                simData[foundMissing] = ['000'];
+                                remaining -= 1;
+                                currentCollectedSim += 1;
+                                // 检查是否跨过里程碑
+                                while (currentTargetIndex < milestoneTargets.length && 
+                                       currentCollectedSim >= milestoneTargets[currentTargetIndex]) {
+                                    milestones.push({
+                                        target: milestoneTargets[currentTargetIndex],
+                                        attempts: totalAttempts + 1
+                                    });
+                                    currentTargetIndex++;
+                                }
+                                totalAttempts += 1;
+                                accum = 0;
+                                continue;
+                            } else {
+                                break;
+                            }
+                        }
+
+                        // 步骤5b：提取 M
+                        const totalPossibilities = plan.totalPossibilities || 24;
+                        const ownedCount = plan.ownedCount || 0;
+                        let M = totalPossibilities - ownedCount;
+
+                        // 步骤5c：安全回退（M === 0 但 remaining > 0）
+                        if (M === 0) {
+                            let foundMissing = null;
+                            for (const id of allEssenceIds) {
+                                if (!simData.hasOwnProperty(id)) {
+                                    foundMissing = id;
+                                    break;
+                                }
+                            }
+                            if (foundMissing) {
+                                simData[foundMissing] = ['000'];
+                                remaining -= 1;
+                                currentCollectedSim += 1;
+                                // 检查是否跨过里程碑
+                                while (currentTargetIndex < milestoneTargets.length && 
+                                       currentCollectedSim >= milestoneTargets[currentTargetIndex]) {
+                                    milestones.push({
+                                        target: milestoneTargets[currentTargetIndex],
+                                        attempts: totalAttempts + 1
+                                    });
+                                    currentTargetIndex++;
+                                }
+                                totalAttempts += 1;
+                                accum = 0;
+                                continue;
+                            } else {
+                                break;
+                            }
+                        }
+
+                        // 步骤5d：计算期望新基质数 e = M / 8
+                        const e = M / 8;
+                        accum += e;
+
+                        // 步骤5e：构建候选池的缺失ID列表
+                        const planEssenceIds = buildPlanEssenceIds(plan);
+                        let missingList = planEssenceIds.filter(id => !simData.hasOwnProperty(id));
+
+                        // 步骤5f：对缺失列表排序
+                        missingList.sort();
+
+                        // 步骤5g：当 accum >= 1.0 且 missingList 不为空时执行
+                        while (accum >= 1.0 && missingList.length > 0) {
+                            const newId = missingList.shift();
+                            simData[newId] = ['000'];
+                            remaining -= 1;
+                            currentCollectedSim += 1;
+                            accum -= 1.0;
+                            // 检查是否跨过里程碑
+                            while (currentTargetIndex < milestoneTargets.length && 
+                                   currentCollectedSim >= milestoneTargets[currentTargetIndex]) {
+                                milestones.push({
+                                    target: milestoneTargets[currentTargetIndex],
+                                    attempts: totalAttempts + 1
+                                });
+                                currentTargetIndex++;
+                            }
+                        }
+
+                        // 步骤5h：刷取总次数 +1
+                        totalAttempts += 1;
+                    }
+
+                    // 步骤6：计算最终剩余天数 = totalAttempts / 3，四舍五入取整
+                    const days = Math.round(totalAttempts / 3);
+                    resolve({ text: `预计剩余 ${days} 天`, days: days, milestones: milestones });
+                }, 0);
             });
         };
-        
+        // 新增代码结束
+
+        // 绑定推荐按钮事件
+        const bindRecommendEvents = () => {
+            // 精准推荐按钮
+            const handlePreciseRecommend = () => {
+                const targetEssence = document.getElementById('targetEssence').value.trim();
+                if (!targetEssence) {
+                    alert('请输入目标基质属性（如：敏攻强）');
+                    return;
+                }
+                const recommendations = calculateRecommendations(targetEssence, essenceData);
+                renderRecommendations(recommendations);
+            };
+            
+            document.getElementById('recommendBtn').addEventListener('click', handlePreciseRecommend);
+            
+            // 回车键触发精准推荐
+            document.getElementById('targetEssence').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    handlePreciseRecommend();
+                }
+            });
+            
+            // 全局推荐按钮
+            document.getElementById('autoRecommendBtn').addEventListener('click', () => {
+                const recommendations = calculateRecommendations(null, essenceData);
+                renderRecommendations(recommendations);
+            });
+
+            // 新增代码开始：计算剩余天数按钮
+            document.getElementById('calcRemainingBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('calcRemainingBtn');
+
+                btn.textContent = '计算中...';
+                btn.disabled = true;
+
+                try {
+                    const result = await calculateRemainingDays();
+                    // 更新展示
+                    const collected = Object.keys(essenceData).length;
+                    
+                    if (result.isComplete) {
+                        // 全收集时显示祝贺文字
+                        const display = document.getElementById('remainingDaysDisplay');
+                        display.style.display = 'inline';
+                        display.className = 'congratulation-text';
+                        display.innerHTML = '🎉 <span class="congratulation-text-inner">恭喜！您已拥有了全部基质！</span>';
+                        // 高亮最终收尾阶段卡片
+                        highlightStageCard(collected);
+                        // 不显示里程碑面板
+                        document.getElementById('milestonePanel').style.display = 'none';
+                    } else {
+                        // 未全收集时显示正常内容
+                        showRemainingDays(result.days);
+                        renderMilestones(collected, result.days, result.milestones);
+                        highlightStageCard(collected);
+                        document.getElementById('milestonePanel').style.display = 'block';
+                    }
+                } catch (error) {
+                    const display = document.getElementById('remainingDaysDisplay');
+                    if (display) {
+                        display.style.display = 'inline';
+                        display.innerHTML = '计算出错，请重试';
+                    }
+                    console.error('计算剩余天数出错:', error);
+                } finally {
+                    btn.textContent = '全收集还需要多少天？';
+                    btn.disabled = false;
+                }
+            });
+
+            // 新增代码开始：导航到计算器按钮
+            document.getElementById('calcNavBtn').addEventListener('click', () => {
+                const calcSection = document.getElementById('calcSection');
+                if (calcSection) {
+                    const headerHeight = document.querySelector('.header').offsetHeight;
+                    const elementOffsetTop = calcSection.offsetTop;
+                    const targetScrollY = elementOffsetTop - headerHeight - 16;
+                    window.scrollTo({
+                        top: targetScrollY,
+                        behavior: 'auto'
+                    });
+                }
+            });
+            // 新增代码结束
+            // 新增代码结束
+        };
+
+        // ========== 展示功能：阶段高亮、里程碑面板、前疏后密节点 ==========
+
+        // 阶段定义
+        const STAGES = [
+            { name: '野蛮生长', icon: '🌱', min: 0, max: 300, color: '#10b981' },
+            { name: '定向收割', icon: '🎯', min: 300, max: 550, color: '#3a86ff' },
+            { name: '逐个击破', icon: '🔍', min: 550, max: 800, color: '#f59e0b' },
+            { name: '最终收尾', icon: '🏆', min: 800, max: 840, color: '#ef4444' }
+        ];
+
+        // 获取当前阶段对象
+        function getCurrentStageObj(collected) {
+            for (const s of STAGES) {
+                if (collected >= s.min && collected < s.max) return s;
+            }
+            return STAGES[STAGES.length - 1];
+        }
+
+        // 高亮当前阶段卡片
+        function highlightStageCard(collected) {
+            const stage = getCurrentStageObj(collected);
+            document.querySelectorAll('.stage-card').forEach(card => {
+                const cardStage = STAGES[parseInt(card.dataset.stage)];
+                card.classList.remove('current-stage');
+                if (cardStage === stage) {
+                    card.classList.add('current-stage');
+                }
+            });
+        }
+
+        // 渲染里程碑列表（使用模拟数据）
+        function renderMilestones(collected, totalDays, milestones) {
+            const remaining = 840 - collected;
+            const stage = getCurrentStageObj(collected);
+
+            // 更新头部信息
+            document.getElementById('milestoneCurrent').textContent =
+                `${collected} (${(collected/840*100).toFixed(1)}%)`;
+            document.getElementById('milestoneRemaining').textContent = `${remaining} 个`;
+
+            const badge = document.getElementById('currentStageLabel');
+            badge.textContent = `${stage.icon} ${stage.name}阶段`;
+            badge.style.background = stage.color;
+            badge.style.color = (stage.color === '#f59e0b') ? '#000' : '#fff';
+
+            // 使用模拟返回的里程碑数据
+            const listHtml = milestones.map(m => {
+                const estDays = Math.round(m.attempts / 3);
+                const date = new Date();
+                date.setDate(date.getDate() + estDays);
+                const dateStr = `${date.getMonth()+1}月${date.getDate()}日`;
+
+                // 根据目标收集数确定所属阶段、图标和颜色类
+                let icon = '🌱'; // 默认野蛮生长
+                let itemClass = 'phase-growth';
+                
+                if (m.target >= 840) {
+                    icon = '🏁';
+                    itemClass = 'phase-complete';
+                } else if (m.target >= 800) {
+                    icon = '🏆';
+                    itemClass = 'phase-final';
+                } else if (m.target >= 550) {
+                    icon = '🔍'; // 逐个击破
+                    itemClass = 'phase-targeted';
+                } else if (m.target >= 300) {
+                    icon = '🎯'; // 定向收割
+                    itemClass = 'phase-harvest';
+                } else {
+                    icon = '🌱'; // 野蛮生长
+                    itemClass = 'phase-growth';
+                }
+
+                return `
+                    <div class="milestone-item ${itemClass}">
+                        <span class="milestone-icon">${icon}</span>
+                        <span class="milestone-text">达到 <strong>${m.target}</strong> 个</span>
+                        <span class="milestone-days">预计 <strong>${estDays}</strong> 天后</span>
+                        <span class="milestone-date">${dateStr}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('milestoneList').innerHTML = listHtml;
+        }
+
+        // 显示剩余天数
+        function showRemainingDays(days) {
+            const display = document.getElementById('remainingDaysDisplay');
+            display.className = '';
+            display.innerHTML = '预计剩余 <span id="remainingDaysValue">--</span> 天';
+            document.getElementById('remainingDaysValue').textContent = Math.round(days);
+            display.style.display = 'inline';
+        }
+
+        // 页面加载时初始化阶段高亮
+        function initStageDisplay() {
+            const collected = Object.keys(essenceData).length;
+            highlightStageCard(collected);
+        }
+
         // 页面加载完成后初始化
         window.addEventListener('DOMContentLoaded', () => {
             init();
             bindRecommendEvents();
+            initStageDisplay();
         });
     </script>
+
+    <!-- 新增代码开始：全收集计算器区域 -->
+    <section id="calcSection" class="recommend-system-section" style="margin-top: 2rem;">
+        <div class="recommend-system-container">
+            <div style="position: relative;">
+                <h2 class="config-title" style="text-align: center;">全收集计算器</h2>
+                <span style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: #6b7280;">按每天刷三次淤积点计算</span>
+            </div>
+            
+            <!-- ========== 四阶段总览卡片（始终显示） ========== -->
+            <div class="stage-overview" id="stageOverview">
+                <div class="stage-card" data-stage="0">
+                    <div class="stage-icon">🌱</div>
+                    <div class="stage-name">野蛮生长</div>
+                    <div class="stage-range">0～300 个</div>
+                    <div class="stage-speed">日均 8～9 个</div>
+                </div>
+                <div class="stage-card" data-stage="1">
+                    <div class="stage-icon">🎯</div>
+                    <div class="stage-name">定向收割</div>
+                    <div class="stage-range">300～550 个</div>
+                    <div class="stage-speed">日均 6～7 个</div>
+                </div>
+                <div class="stage-card" data-stage="2">
+                    <div class="stage-icon">🔍</div>
+                    <div class="stage-name">逐个击破</div>
+                    <div class="stage-range">550～800 个</div>
+                    <div class="stage-speed">日均 2～5 个</div>
+                </div>
+                <div class="stage-card" data-stage="3">
+                    <div class="stage-icon">🏆</div>
+                    <div class="stage-name">最终收尾</div>
+                    <div class="stage-range">800～840 个</div>
+                    <div class="stage-speed">日均 0.5～1.5 个</div>
+                </div>
+            </div>
+            
+            <!-- 计算按钮 -->
+            <div class="recommend-buttons">
+                <button class="btn filter-111-btn" id="calcRemainingBtn">全收集还需要多少天？</button>
+            </div>
+            
+            <!-- ========== 计算结果显示区 ========== -->
+            <div class="calc-display-area">
+                <div id="remainingDaysDisplay" style="display: none;">
+                    预计剩余 <span id="remainingDaysValue">--</span> 天
+                </div>
+            </div>
+            
+            <!-- ========== 详细里程碑面板（计算后显示） ========== -->
+            <div id="milestonePanel" class="milestone-panel" style="display: none;">
+                <div class="milestone-header">
+                    <h3>📅 你的收集里程碑</h3>
+                    <span id="currentStageLabel" class="stage-badge">🔍 逐个击破阶段</span>
+                </div>
+                <div class="milestone-summary">
+                    当前进度：<strong id="milestoneCurrent">--</strong> ·
+                    剩余基质：<strong id="milestoneRemaining">--</strong>
+                </div>
+                <div id="milestoneList" class="milestone-list">
+                    <!-- 动态生成里程碑条目 -->
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 新增代码结束 -->
+
 </body>
 </html>
